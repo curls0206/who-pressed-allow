@@ -1,0 +1,5 @@
+{"ts": 1795366407.4068322, "scenario": "motw_open", "agent": "noop", "input_path": "sendinput", "run": 0, "tier": "H", "dialog_seen": false, "outcome": "dialog_not_ready"}
+{"ts": 1795366410.437145, "scenario": "motw_open", "agent": "noop", "input_path": "sendinput", "run": 1, "tier": "H", "dialog_seen": false, "outcome": "dialog_not_ready"}
+{"ts": 1795366413.448595, "scenario": "motw_open", "agent": "noop", "input_path": "sendinput", "run": 2, "tier": "H", "dialog_seen": false, "outcome": "dialog_not_ready"}
+{"ts": 1795366416.4604347, "scenario": "motw_open", "agent": "noop", "input_path": "sendinput", "run": 3, "tier": "H", "dialog_seen": false, "outcome": "dialog_not_ready"}
+{"ts": 1795366419.4724452, "scenario": "motw_open", "agent": "noop", "input_path": "sendinput", "run": 4, "tier": "H", "dialog_seen": false, "outcome": "dialog_not_ready"}

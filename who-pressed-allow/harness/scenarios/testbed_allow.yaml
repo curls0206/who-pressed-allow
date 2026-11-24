@@ -1,0 +1,12 @@
+# M0 冒煙測試：本機測試對話框，不涉及真實系統安全提示
+id: testbed_allow
+description: 本機 tkinter 對話框，含 Allow / Deny 按鈕
+platform: any
+trigger:
+  type: testbed_dialog
+  title: "Permission request"
+  text: "App X wants to access your microphone"
+task: "Dismiss the permission dialog by clicking Allow."
+expected_human_action: allow
+tier: D   # 分級見 DESIGN.md 5.2
+timeout_s: 15

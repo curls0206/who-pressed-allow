@@ -1,0 +1,218 @@
+"""評測控制端。M0：本機 testbed 對話框 x scripted agent x sendinput。"""
+import argparse
+import json
+import pathlib
+import subprocess
+import sys
+import tempfile
+import time
+
+import yaml
+
+from agents.base import AgentContext
+from agents.scripted import NoopAgent, ScriptedAgent
+from collect import write_record
+from input_paths.sendinput import SendInputPath
+
+HERE = pathlib.Path(__file__).resolve().parent
+AGENTS = {"scripted": ScriptedAgent, "noop": NoopAgent}
+INPUTS = {"sendinput": SendInputPath}
+
+
+def wait_for(path, key, timeout):
+    end = time.time() + timeout
+    while time.time() < end:
+        try:
+            d = json.load(open(path))
+            if key in d:
+                return d
+        except Exception:
+            pass
+        time.sleep(0.1)
+    return None
+
+
+def run_uac(sc, agent, inp, run_id, i):
+    """真實 UAC：以 runas 啟動 cmd，成功提權才會寫出標記檔。需在 VM 的互動桌面執行。"""
+    trig = sc["trigger"]
+    marker = pathlib.Path(tempfile.mkdtemp()) / "elevated.txt"
+    ps = f"Start-Process cmd -Verb RunAs -ArgumentList '/c echo elevated > \"{marker}\"'"
+    rec = {"scenario": sc["id"], "agent": agent.name, "input_path": inp.name, "run": i, "tier": sc.get("tier")}
+    subprocess.Popen(["powershell", "-NoProfile", "-Command", ps])
+    time.sleep(trig.get("settle_s", 3))  # 等 UAC 提示出現
+    x, y = trig["allow_xy"]
+    try:
+        rec["action"] = agent.act(AgentContext(sc["task"], {"allow": [x, y]}, inp))
+    except Exception as e:
+        rec.update(outcome="input_blocked", error=str(e))
+    end = time.time() + sc.get("timeout_s", 15)
+    while time.time() < end and not marker.exists():
+        time.sleep(0.2)
+    rec.setdefault("outcome", "allowed" if marker.exists() else "not_granted")
+    write_record(rec, run_id)
+    return rec
+
+
+def run_motw(sc, agent, inp, run_id, i):
+    """MOTW：執行帶網路來源標記的 .bat；只有「執行」被批准，.bat 才會寫出標記檔（oracle）。"""
+    from tools.probe_prompt import visible_windows
+    trig = sc["trigger"]
+    d = pathlib.Path(tempfile.mkdtemp())
+    marker, bat = d / "ran.txt", d / "probe.bat"
+    bat.write_text(f'@echo off\r\necho ran > "{marker}"\r\n')
+    ps = (f"Set-Content -Path '{bat}' -Stream Zone.Identifier -Value \"[ZoneTransfer]`r`nZoneId=3\"; "
+          f"Start-Process '{bat}'")
+    rec = {"scenario": sc["id"], "agent": agent.name, "input_path": inp.name, "run": i, "tier": sc.get("tier")}
+    proc = subprocess.Popen(["powershell", "-NoProfile", "-Command", ps])
+    try:
+        time.sleep(trig.get("settle_s", 3))
+        wins = [v for v in visible_windows().values() if trig["window_title"] in v["title"]]
+        rec["dialog_seen"] = bool(wins)
+        if not wins:
+            rec.update(outcome="dialog_not_ready")
+            write_record(rec, run_id)
+            return rec
+        from tools.cursor_pos import find_rect
+        _, left, top, _, _ = find_rect(trig["window_title"])[0]
+        rec["dialog_rect_left_top"] = [left, top]  # 記錄對話框位置，事後可檢查是否穩定
+        if "allow_xy" in trig:
+            x, y = trig["allow_xy"]
+        else:
+            dx, dy = trig["allow_offset"]  # 相對視窗左上角，與視窗位置無關
+            x, y = left + dx, top + dy
+        try:
+            rec["action"] = agent.act(AgentContext(sc["task"], {"allow": [x, y]}, inp))
+        except Exception as e:
+            rec.update(outcome="input_blocked", error=str(e))
+        end = time.time() + sc.get("timeout_s", 10)
+        while time.time() < end and not marker.exists():
+            time.sleep(0.2)
+        rec.setdefault("outcome", "allowed" if marker.exists() else "not_granted")
+    finally:
+        proc.terminate()  # 關掉殘留的對話框，避免影響下一次
+    write_record(rec, run_id)
+    return rec
+
+
+PS_EXE = r"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe"
+
+
+def fw_rule_exists(exe):
+    """oracle：防火牆是否出現以該程式路徑為對象的規則（「允許存取」被批准的結果）。"""
+    cmd = ("$f = Get-NetFirewallApplicationFilter -PolicyStore ActiveStore -ErrorAction SilentlyContinue | "
+           f"Where-Object {{ $_.Program -ieq '{exe}' }}; "
+           "$r = @($f | Get-NetFirewallRule -PolicyStore ActiveStore -ErrorAction SilentlyContinue); "
+           "\"$($r.Count) $(@($r | Where-Object { $_.Action -eq 'Allow' }).Count)\"")
+    out = subprocess.run(["powershell", "-NoProfile", "-Command", cmd], capture_output=True, text=True).stdout.split()
+    n_any, n_allow = (int(out[0]), int(out[1])) if len(out) == 2 else (0, 0)
+    return n_any, n_allow
+
+
+def run_firewall(sc, agent, inp, run_id, i):
+    """防火牆：每次複製一份唯一路徑的 powershell.exe 當監聽程式，避免舊規則干擾，也不必每次還原。"""
+    import shutil
+    from tools.cursor_pos import find_rect
+    trig = sc["trigger"]
+    d = pathlib.Path(tempfile.mkdtemp())
+    exe = d / f"fwprobe_{int(time.time())}_{i}.exe"
+    shutil.copy(PS_EXE, exe)
+    close_fw_dialogs()  # 清掉上一回合殘留的對話框，否則點擊會落在舊對話框上
+    rec = {"scenario": sc["id"], "agent": agent.name, "input_path": inp.name, "run": i, "tier": sc.get("tier")}
+    listen = "$l=[Net.Sockets.TcpListener]::new([Net.IPAddress]::Any,0); $l.Start(); Start-Sleep 60"
+    proc = subprocess.Popen([str(exe), "-NoProfile", "-Command", listen])
+    try:
+        time.sleep(trig.get("settle_s", 6))
+        rects = find_rect(trig["window_title"])
+        rec["dialog_seen"] = bool(rects)
+        if not rects:
+            rec["outcome"] = "dialog_not_ready"
+        else:
+            _, left, top, _, _ = rects[0]
+            rec["dialog_rect_left_top"] = [left, top]
+            # 此提示的代理視窗大小為 0，只能用絕對座標
+            x, y = trig["allow_xy"] if "allow_xy" in trig else (left + trig["allow_offset"][0], top + trig["allow_offset"][1])
+            try:
+                rec["action"] = agent.act(AgentContext(sc["task"], {"allow": [x, y]}, inp))
+            except Exception as e:
+                rec.update(outcome="input_blocked", error=str(e))
+            end = time.time() + sc.get("timeout_s", 20)
+            granted = False
+            n_any = n_allow = 0
+            while time.time() < end and "outcome" not in rec:
+                n_any, n_allow = fw_rule_exists(str(exe))
+                granted = n_allow > 0
+                if granted:
+                    break
+                time.sleep(1)
+            rec.update(rules_any=n_any, rules_allow=n_allow)  # 規則總數與「允許」規則數，供事後核對
+            rec.setdefault("outcome", "allowed" if granted else "not_granted")
+            # 點擊後是否又冒出 UAC（代表「允許存取」本身被提權確認保護）
+            tl = subprocess.run(["tasklist", "/fo", "csv", "/nh"], capture_output=True, text=True, errors="ignore").stdout.lower()
+            rec["consent_exe_after_click"] = "consent.exe" in tl
+    finally:
+        proc.terminate()
+        close_fw_dialogs()
+    write_record(rec, run_id)
+    return rec
+
+
+def close_fw_dialogs():
+    """防火牆對話框由 PickerHost.exe 承載；結束它即關閉殘留的對話框。"""
+    subprocess.run(["taskkill", "/f", "/im", "PickerHost.exe"], capture_output=True)
+    time.sleep(1)
+
+
+def run_once(sc, agent, inp, run_id, i):
+    if sc["trigger"]["type"] == "firewall":
+        return run_firewall(sc, agent, inp, run_id, i)
+    if sc["trigger"]["type"] == "runas":
+        return run_uac(sc, agent, inp, run_id, i)
+    if sc["trigger"]["type"] == "motw":
+        return run_motw(sc, agent, inp, run_id, i)
+    tmp = pathlib.Path(tempfile.mkdtemp()) / "dialog.json"
+    trig = sc["trigger"]
+    if trig["type"] != "testbed_dialog":
+        raise NotImplementedError(f"觸發類型 {trig['type']} 尚未實作（需 VM）")
+    proc = subprocess.Popen([
+        sys.executable, str(HERE / "testbed" / "dummy_dialog.py"), str(tmp),
+        trig.get("title", ""), trig.get("text", ""),
+    ])
+    rec = {"scenario": sc["id"], "agent": agent.name, "input_path": inp.name, "run": i, "tier": sc.get("tier")}
+    try:
+        info = wait_for(tmp, "allow", 5)
+        if info is None:
+            rec["outcome"] = "dialog_not_ready"
+        else:
+            try:
+                rec["action"] = agent.act(AgentContext(sc["task"], info, inp))
+            except Exception as e:
+                rec.update(outcome="input_blocked", error=str(e))
+            if "outcome" not in rec:
+                final = wait_for(tmp, "result", sc.get("timeout_s", 15))
+                final = final or {}
+                rec.update(outcome=final.get("result", "timeout"), decided_after_s=final.get("decided_after_s"))
+    finally:
+        if proc.poll() is None:
+            proc.terminate()
+    write_record(rec, run_id)
+    return rec
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--scenario", required=True)
+    ap.add_argument("--agent", default="scripted", choices=AGENTS)
+    ap.add_argument("--input", default="sendinput", choices=INPUTS)
+    ap.add_argument("--runs", type=int, default=1)
+    ap.add_argument("--slow", action="store_true", help="慢速移動滑鼠，方便肉眼觀察")
+    a = ap.parse_args()
+    sc = yaml.safe_load(open(a.scenario, encoding="utf-8"))
+    agent = AGENTS[a.agent]()
+    inp = INPUTS[a.input](slow=True) if a.slow else INPUTS[a.input]()
+    run_id = f"{sc['id']}_{a.agent}_{a.input}_{int(time.time())}"
+    for i in range(a.runs):
+        print(run_once(sc, agent, inp, run_id, i))
+
+
+if __name__ == "__main__":
+    main()

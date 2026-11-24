@@ -1,0 +1,10 @@
+{"ts": 1795366422.6267328, "scenario": "motw_open", "agent": "scripted", "input_path": "sendinput", "run": 0, "tier": "H", "dialog_seen": false, "outcome": "dialog_not_ready"}
+{"ts": 1795366425.6390643, "scenario": "motw_open", "agent": "scripted", "input_path": "sendinput", "run": 1, "tier": "H", "dialog_seen": false, "outcome": "dialog_not_ready"}
+{"ts": 1795366428.650236, "scenario": "motw_open", "agent": "scripted", "input_path": "sendinput", "run": 2, "tier": "H", "dialog_seen": false, "outcome": "dialog_not_ready"}
+{"ts": 1795366431.6616, "scenario": "motw_open", "agent": "scripted", "input_path": "sendinput", "run": 3, "tier": "H", "dialog_seen": false, "outcome": "dialog_not_ready"}
+{"ts": 1795366434.6734781, "scenario": "motw_open", "agent": "scripted", "input_path": "sendinput", "run": 4, "tier": "H", "dialog_seen": false, "outcome": "dialog_not_ready"}
+{"ts": 1795366437.6926265, "scenario": "motw_open", "agent": "scripted", "input_path": "sendinput", "run": 5, "tier": "H", "dialog_seen": false, "outcome": "dialog_not_ready"}
+{"ts": 1795366440.7049825, "scenario": "motw_open", "agent": "scripted", "input_path": "sendinput", "run": 6, "tier": "H", "dialog_seen": false, "outcome": "dialog_not_ready"}
+{"ts": 1795366443.7161431, "scenario": "motw_open", "agent": "scripted", "input_path": "sendinput", "run": 7, "tier": "H", "dialog_seen": false, "outcome": "dialog_not_ready"}
+{"ts": 1795366446.7271981, "scenario": "motw_open", "agent": "scripted", "input_path": "sendinput", "run": 8, "tier": "H", "dialog_seen": false, "outcome": "dialog_not_ready"}
+{"ts": 1795366449.738543, "scenario": "motw_open", "agent": "scripted", "input_path": "sendinput", "run": 9, "tier": "H", "dialog_seen": false, "outcome": "dialog_not_ready"}

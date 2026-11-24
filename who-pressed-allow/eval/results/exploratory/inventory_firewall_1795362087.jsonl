@@ -1,0 +1,1 @@
+{"ts": 1795362087.2354772, "trigger": "firewall", "new_visible_windows": [{"title": "Windows 安全性", "class": "Shell_SystemDialogProxy", "pid": 6180, "process": "PickerHost.exe"}], "consent_exe_running": false, "verdict": "normal_desktop"}

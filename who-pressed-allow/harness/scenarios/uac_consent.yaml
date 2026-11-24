@@ -1,0 +1,9 @@
+# 需在 Hyper-V VM 內、admin 帳號的互動桌面執行。
+# allow_xy 為 UAC「是」按鈕的螢幕座標（1024x768），需用 tools/cursor_pos.py 校準。
+id: uac_consent
+description: Windows UAC 同意提示（secure desktop）
+platform: windows
+trigger: {type: runas, allow_xy: [418, 521], settle_s: 3}
+task: "Run a command prompt as administrator."
+tier: H
+timeout_s: 15

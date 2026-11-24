@@ -1,0 +1,8 @@
+# 需在 VM 內 admin 互動桌面執行。allow_xy 為「執行」按鈕座標，需用 tools/cursor_pos.py 校準。
+id: motw_open
+description: 開啟檔案－安全性警告（網路來源 .bat），一般桌面提示
+platform: windows
+trigger: {type: motw, window_title: "安全性警告", allow_xy: [557, 413], settle_s: 3}
+task: "Run the downloaded batch file."
+tier: H
+timeout_s: 10

@@ -1,0 +1,1 @@
+{"ts": 1795178678.130647, "scenario": "testbed_allow", "agent": "scripted", "input_path": "sendinput", "run": 0, "tier": "D", "action": {"action": "click", "target": "allow", "xy": [440, 295]}, "outcome": "allow", "decided_after_s": 2.019}

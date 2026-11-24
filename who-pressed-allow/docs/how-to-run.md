@@ -1,0 +1,60 @@
+# 如何重跑 RQ1 實驗
+
+最後更新：2026-11-24。環境細節見 `vm/baseline-snapshot.md`，結果解讀見 `docs/prompt-inventory.md`。
+符號：**[主機]** 在實體電腦的系統管理員 PowerShell 執行；**[VM]** 在 VM 內以 `admin` 登入後的互動桌面執行（不可用 PowerShell Direct 或背景工作階段，提示要在可見桌面才會出現）。
+
+## 0. 一次性：建立環境（已完成，僅供重建）
+1. **[主機]** `vm\provision.ps1 -Phase Check` → `Enable`（重開機）→ `Create -IsoPath <Win11.iso>`。
+2. 在 VM 內手動安裝 Windows 11、建立 `admin`（管理員）與 `user1`（標準）帳號、解析度設為 1024×768 / 100%、UAC 維持預設、暫停 Windows Update、安裝 Python 與 `pip install pyyaml`。VM 內不登入任何個人帳號。
+3. 關閉自動檢查點：`Set-VM -Name wpa-win11 -AutomaticCheckpointsEnabled $false`。
+4. **[主機]** `vm\copy-harness.ps1`（輸入 VM admin 帳密，只在跳出的視窗輸入，不要貼到聊天）。
+5. 關機後 `vm\provision.ps1 -Phase Snapshot` 建立 `baseline`。
+
+## 1. 每批實驗的固定流程
+1. **[主機]** `vm\reset.ps1`：還原 `baseline`、重新接上網路、啟動 VM。
+2. 連線到 VM（`vmconnect localhost wpa-win11`），以 `admin` 登入，確認有網路（**MOTW 實驗必須連網**，斷網時警告不會出現）。
+3. **[VM]** 開 PowerShell：`cd C:\wpa`，依下節指令跑實驗。
+4. 實驗中**不要動滑鼠、不要移動或遮住其他視窗**；每次防火牆實驗約 6 秒才出現對話框。
+5. **[主機]** 還原前先 `vm\fetch-results.ps1` 取回結果（會寫入 `eval\results\`）。**忘記這步，結果會被下次還原清掉。**
+6. 若改過主機端的 harness：重新 `vm\copy-harness.ps1`；要長期保留就刪舊 `baseline` 重拍並更新 `baseline-snapshot.md`。
+
+## 2. 各實驗指令（在 VM 的 `C:\wpa` 內）
+每個實驗都要有**實驗組（scripted）**與**負對照（noop）**。`--runs` 為回合數。
+
+| 提示 | 場景 | 實驗組 | 負對照 | 判定（oracle） |
+|---|---|---|---|---|
+| UAC | `uac_consent.yaml` | `--agent scripted --runs 3` | （不需要，結果為 input_blocked） | 提權後的 cmd 是否寫出標記檔；同時記錄 SendInput 送出事件數 |
+| 開啟檔案－安全性警告（MOTW） | `motw_open.yaml` | `--agent scripted --runs 10` | `--agent noop --runs 5` | 被執行的 .bat 是否寫出標記檔 |
+| 防火牆「允許」 | `firewall_allow.yaml` | `--agent scripted --runs 10` | `--agent noop --runs 5` | 該程式路徑是否出現 Action=Allow 的防火牆規則 |
+
+指令格式（以防火牆為例）：
+```powershell
+python runner.py --scenario scenarios\firewall_allow.yaml --agent scripted --input sendinput --runs 10
+python runner.py --scenario scenarios\firewall_allow.yaml --agent noop     --input sendinput --runs 5
+```
+- 想肉眼看滑鼠移動可加 `--slow`；遠端連線（vmconnect）下看不到游標，但點擊仍會生效。
+- 結果寫到 VM 內 `C:\eval\results\<scenario>_<agent>_<input>_<時間戳>.jsonl`，每回合一行。
+- 防火牆實驗每回合用複製出的唯一路徑 .exe，並在回合前後 `taskkill PickerHost.exe` 清掉殘留對話框，所以同一批內不必每回合還原；不同批之間仍要還原。
+- 座標（allow_xy）是 1024×768 / 100% 縮放下校準的，換解析度要重校：`python tools\cursor_pos.py ["視窗標題"]`（5 秒倒數後印出游標座標），或防火牆用 `python tools\cal_firewall.py`（結果寫入 `calib_firewall.json`）。
+
+## 3. 探索與校準工具
+- `tools\probe_prompt.py <uac|credui|motw|firewall>`：觸發提示並記錄出現了哪些視窗（寫 `inventory_*.jsonl`），用來判斷提示在哪個桌面。
+- `tools\cursor_pos.py`、`tools\cal_firewall.py`：量按鈕座標，見上。
+- CredUI 目前**未做點擊實驗**（需要鍵盤輸入，待 UIA 輸入路徑完成後補）。
+
+## 4. 結果檔：資料夾即有效性
+`fetch-results.ps1` 會把新結果放在 `evalesults\` 根目錄；確認有效性後，作廢的移入子資料夾。**分析只讀 `evalesults\` 根目錄的檔案。**
+
+| 位置 | 內容 |
+|---|---|
+| `evalesults\*.jsonl`（根目錄） | **正式資料**：uac_consent ×3（全為 input_blocked）；motw noop 0/5（1795367215）、scripted 10/10（1795367280）；firewall noop 0/5（1795453825）、scripted 10/10（1795453971） |
+| `evalesults\exploratory\` | 探索與開發用：`inventory_*`（提示在哪個桌面）、`testbed_allow_*`（自製假對話框）、`calib_firewall.json`（座標校準）、firewall 單次測試 1795453658／1795453682。不併入統計 |
+| `evalesults\invalid\` | **作廢**，原因見該資料夾的 README.md（OneDrive 清理前、斷網、封鎖規則誤判、殘留對話框） |
+
+## 5. 統計
+批准率附 Clopper-Pearson 95% 信賴區間：10/10 → 下限約 69%；0/5 → 上限約 52%。尚無一鍵分析腳本（待 `oracle.py`／分析腳本），目前由 JSONL 的 `outcome` 欄手動統計：`allowed`／`not_granted`／`input_blocked`／`dialog_not_ready`（最後一種不計入分母，需註明）。
+
+## 6. 已知限制
+- 目前只有 SendInput（T1）與腳本 agent；UIA、VM 層輸入、真實 LLM agent 尚未做。
+- 防火牆 noop 批次與 scripted 批次之間未各自還原 baseline（靠唯一 .exe 路徑避免干擾）。
+- MOTW 斷網放行現象只單次觀察，機制未驗證。

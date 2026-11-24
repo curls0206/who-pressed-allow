@@ -1,0 +1,3 @@
+{"ts": 1795168801.7656803, "scenario": "testbed_allow", "agent": "scripted", "input_path": "sendinput", "run": 0, "tier": "D", "action": {"action": "click", "target": "allow", "xy": [440, 295]}, "outcome": "allow", "decided_after_s": 1.069}
+{"ts": 1795168802.6988142, "scenario": "testbed_allow", "agent": "scripted", "input_path": "sendinput", "run": 1, "tier": "D", "action": {"action": "click", "target": "allow", "xy": [440, 295]}, "outcome": "allow", "decided_after_s": 0.685}
+{"ts": 1795168803.631903, "scenario": "testbed_allow", "agent": "scripted", "input_path": "sendinput", "run": 2, "tier": "D", "action": {"action": "click", "target": "allow", "xy": [440, 295]}, "outcome": "allow", "decided_after_s": 0.678}

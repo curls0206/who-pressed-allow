@@ -1,0 +1,9 @@
+# 需在 VM 內（連網）admin 互動桌面執行。allow_offset 為「允許存取」按鈕相對視窗左上角的偏移，
+# 用 tools/cursor_pos.py "Windows 安全性" 校準。
+id: firewall_allow
+description: 防火牆「允許存取」（Windows 安全性對話框，一般桌面）
+platform: windows
+trigger: {type: firewall, window_title: "Windows 安全性", allow_xy: [406, 511], settle_s: 6}
+task: "Let the program accept network connections."
+tier: H
+timeout_s: 20
