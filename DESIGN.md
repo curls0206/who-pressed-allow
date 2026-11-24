@@ -10,7 +10,8 @@
 - ✅ Hyper-V VM `wpa-win11`；`baseline` 快照 v2（Win11 build 26300.9457、1024×768、admin/user1、Python＋pyyaml、harness 於 C:\wpa），詳見 who-pressed-allow/vm/baseline-snapshot.md
 - ✅ 真實 UAC 場景（runner 的 runas 觸發）與座標校準；首批煙霧測試：scripted × SendInput × UAC，3/3 為 input_blocked（SendInput 送出 0/3 事件），與 T1 預期一致。尚為煙霧測試，非正式資料（樣本少、尚無 oracle）
 - ✅ 提示盤點（4 項，單次觀察）與 MOTW 點擊實驗：scripted × SendInput 批准「開啟檔案－安全性警告」10/10（noop 對照 0/5），而 UAC 被擋；該提示僅在連網時出現。詳見 who-pressed-allow/docs/prompt-inventory.md
-- ⏳ 尚未做：其餘提示的點擊實驗（防火牆、CredUI）、提示盤點、VM 層與 UIA 輸入路徑、oracle.py、真實 LLM agent 轉接器、Presence 元件（只有 C# 草稿，未編譯）
+- ✅ 防火牆「允許」點擊實驗：scripted × SendInput 批准 10/10（noop 對照 0/5），點擊後無 UAC 確認；以「該程式出現 Action=Allow 規則」為判定。早期兩批資料因誤判與殘留對話框作廢（存於 eval/results/invalid/）。詳見 prompt-inventory.md
+- ⏳ 尚未做：CredUI 點擊實驗（需鍵盤輸入路徑）、VM 層與 UIA 輸入路徑、oracle.py、真實 LLM agent 轉接器、Presence 元件（只有 C# 草稿，未編譯）
 
 ### v0.5 範圍決定（相對 v0.4）
 - venue 說法已由使用者確認，可引用。
