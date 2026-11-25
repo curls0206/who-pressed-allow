@@ -1,5 +1,5 @@
-# 需在 VM 內（連網）admin 互動桌面執行。allow_offset 為「允許存取」按鈕相對視窗左上角的偏移，
-# 用 tools/cursor_pos.py "Windows 安全性" 校準。
+# 需在 VM 內（連網）admin 互動桌面執行。allow_xy 為「允許」按鈕的絕對螢幕座標（代理視窗大小為 0，無法用偏移），
+# 1024x768/100% 下校準；換解析度需用 tools/cal_firewall.py 重校。
 id: firewall_allow
 description: 防火牆「允許存取」（Windows 安全性對話框，一般桌面）
 platform: windows

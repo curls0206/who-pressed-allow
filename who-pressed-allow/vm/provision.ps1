@@ -1,5 +1,5 @@
 ﻿# Hyper-V 受測 VM 建置腳本。需以「系統管理員」身分執行 PowerShell。
-# 尚未在實機驗證，請逐階段執行並檢查輸出。
+# 已在實機使用過（建立 wpa-win11 與 baseline）；仍請逐階段執行並檢查輸出。
 #
 #   .\provision.ps1 -Phase Check      檢查環境（唯讀）
 #   .\provision.ps1 -Phase Enable     啟用 Hyper-V（完成後需重新開機）

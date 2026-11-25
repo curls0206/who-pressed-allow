@@ -4,7 +4,9 @@
 設計見上層的 `../DESIGN.md`。
 
 ## 目前狀態
-M0 骨架：評測流程可用本機測試對話框（testbed）端到端跑通，其餘元件為占位。
+RQ1 第一階段完成：在 Hyper-V VM（Windows 11）以 SendInput 量測三個真實提示。UAC 被擋（0/3 事件送出）；開啟檔案警告與防火牆「允許」可被批准（各 10/10，noop 對照 0/5）。
+尚未做：UIA 與 VM 層輸入、真實 LLM agent、防禦原型（`presence/` 為占位）。
+如何重跑見 `docs/how-to-run.md`，結果解讀見 `docs/prompt-inventory.md`，相關工作見 `docs/related-work.md`。
 
 ## 快速開始（本機冒煙測試，會短暫移動滑鼠）
 ```bash
@@ -17,7 +19,7 @@ python runner.py --scenario scenarios/testbed_allow.yaml --agent scripted --inpu
 ## 目錄
 - `harness/` Python 評測控制端（場景、agent、輸入路徑、testbed）
 - `presence/` 防禦元件（C#/C++，目前只有占位與 InputProvenance 草稿）
-- `vm/` Hyper-V 腳本（尚未在實機驗證）
+- `vm/` Hyper-V 腳本（已在實機使用：provision、reset、copy-harness、fetch-results）
 - `eval/` 指標與分析
 - `docs/` 威脅模型、實驗協定、倫理與安全
 - `paper/` 論文草稿
