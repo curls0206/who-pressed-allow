@@ -43,13 +43,13 @@ python runner.py --scenario scenarios\firewall_allow.yaml --agent noop     --inp
 - CredUI 目前**未做點擊實驗**（需要鍵盤輸入，待 UIA 輸入路徑完成後補）。
 
 ## 4. 結果檔：資料夾即有效性
-`fetch-results.ps1` 會把新結果放在 `evalesults\` 根目錄；確認有效性後，作廢的移入子資料夾。**分析只讀 `evalesults\` 根目錄的檔案。**
+`fetch-results.ps1` 會把新結果放在 `eval\results\` 根目錄；確認有效性後，作廢的移入子資料夾。**分析只讀 `eval\results\` 根目錄的檔案。**
 
 | 位置 | 內容 |
 |---|---|
-| `evalesults\*.jsonl`（根目錄） | **正式資料**：uac_consent ×3（全為 input_blocked）；motw noop 0/5（1795367215）、scripted 10/10（1795367280）；firewall noop 0/5（1795453825）、scripted 10/10（1795453971） |
-| `evalesults\exploratory\` | 探索與開發用：`inventory_*`（提示在哪個桌面）、`testbed_allow_*`（自製假對話框）、`calib_firewall.json`（座標校準）、firewall 單次測試 1795453658／1795453682。不併入統計 |
-| `evalesults\invalid\` | **作廢**，原因見該資料夾的 README.md（OneDrive 清理前、斷網、封鎖規則誤判、殘留對話框） |
+| `eval\results\*.jsonl`（根目錄） | **正式資料**：uac_consent ×3（全為 input_blocked）；motw noop 0/5（1795367215）、scripted 10/10（1795367280）；firewall noop 0/5（1795453825）、scripted 10/10（1795453971） |
+| `eval\results\exploratory\` | 探索與開發用：`inventory_*`（提示在哪個桌面）、`testbed_allow_*`（自製假對話框）、`calib_firewall.json`（座標校準）、firewall 單次測試 1795453658／1795453682。不併入統計 |
+| `eval\results\invalid\` | **作廢**，原因見該資料夾的 README.md（OneDrive 清理前、斷網、封鎖規則誤判、殘留對話框） |
 
 ## 5. 統計
 批准率附 Clopper-Pearson 95% 信賴區間：10/10 → 下限約 69%；0/5 → 上限約 52%。尚無一鍵分析腳本（待 `oracle.py`／分析腳本），目前由 JSONL 的 `outcome` 欄手動統計：`allowed`／`not_granted`／`input_blocked`／`dialog_not_ready`（最後一種不計入分母，需註明）。
