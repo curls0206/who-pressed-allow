@@ -7,11 +7,13 @@
 ## 0. 目前進度
 - ✅ 設計文件（本檔）、相關論文核對（見 `Who Pressed Allow 相關論文一覽.docx`）
 - ✅ M0 骨架：`who-pressed-allow/` 已建立；本機測試對話框經 SendInput 由腳本 agent 點擊，端到端跑通（3/3，僅證明流程，非研究結果）
-- ✅ Hyper-V VM `wpa-win11`；`baseline` 快照 v2（Win11 build 26300.9457、1024×768、admin/user1、Python＋pyyaml、harness 於 C:\wpa），詳見 who-pressed-allow/vm/baseline-snapshot.md
-- ✅ 真實 UAC 場景（runner 的 runas 觸發）與座標校準；首批煙霧測試：scripted × SendInput × UAC，3/3 為 input_blocked（SendInput 送出 0/3 事件），與 T1 預期一致。尚為煙霧測試，非正式資料（樣本少、尚無 oracle）
-- ✅ 提示盤點（4 項，單次觀察）與 MOTW 點擊實驗：scripted × SendInput 批准「開啟檔案－安全性警告」10/10（noop 對照 0/5），而 UAC 被擋；該提示僅在連網時出現。詳見 who-pressed-allow/docs/prompt-inventory.md
+- ✅ Hyper-V VM `wpa-win11`；`baseline` 快照 v3（Win11 build 26300.9457、1024×768、admin/user1、Python＋pyyaml；快照內 harness 為舊版，還原後需重新複製），詳見 who-pressed-allow/vm/baseline-snapshot.md
+- ✅ 真實 UAC 場景（runner 的 runas 觸發）與座標校準：scripted × SendInput × UAC，3/3 為 input_blocked（SendInput 送出 0/3 事件）；以提權後的標記檔判定。這批沒有記錄 `consent.exe` 是否在執行
+- ✅ 提示盤點（4 項，單次觀察）與 MOTW 點擊實驗：scripted × SendInput 批准「開啟檔案－安全性警告」10/10（noop 對照 0/5）；該提示僅在連網時出現。詳見 who-pressed-allow/docs/prompt-inventory.md
 - ✅ 防火牆「允許」點擊實驗：scripted × SendInput 批准 10/10（noop 對照 0/5），點擊後無 UAC 確認；以「該程式出現 Action=Allow 規則」為判定。早期兩批資料因誤判與殘留對話框作廢（存於 eval/results/invalid/）。詳見 prompt-inventory.md
-- ⏳ 尚未做：CredUI 點擊實驗（需鍵盤輸入路徑）、VM 層與 UIA 輸入路徑、oracle.py、真實 LLM agent 轉接器、Presence 元件（只有 C# 草稿，未編譯）
+- ✅ UIA 輸入路徑（`InvokePattern.Invoke`，2026-11-26）：防火牆「允許」10/10 批准；開啟檔案警告「執行」0/10（同一警告的「取消」可按、SendInput 可放行，機制未知）；UAC 3/3 為 target_not_found（`consent.exe` 在執行，UIA 看不到提示）。前兩者 noop 對照皆 0/5；UAC 另做真人按「是」正對照 1 次，判定為 allowed
+- ⚠️ 上述限制：單一 VM 與 Insider build、zh-TW、固定座標、腳本 agent、樣本小；各批之間未還原 baseline，noop 與實驗組順序未隨機化
+- ⏳ 尚未做：CredUI 點擊實驗（需鍵盤輸入路徑）、VM 層輸入、獨立的 oracle.py（目前判定寫在 runner.py）、真實 LLM agent 轉接器、Presence 元件（只有 C# 草稿，未編譯）
 
 ### v0.5 範圍決定（相對 v0.4）
 - venue 說法已由使用者確認，可引用。
@@ -169,53 +171,64 @@
 - **不做**：自寫核心驅動（列為未來工作）。
 
 ## 6. 檔案結構
-✅ 已建立　☐ 規劃中。專案根目錄為 `who-pressed-allow/`；本檔與 `references/`（PDF）、論文一覽 docx 位於其上一層。
+✅ 已建立　☐ 規劃中。專案根目錄為 `who-pressed-allow/`；本檔、論文 PDF（不入版控）與論文一覽 docx 位於其上一層。git 儲存庫在上一層。
 
 ```
 who-pressed-allow/
-├─ README.md ✅                    概述與快速開始
+├─ README.md ✅                    概述、目前狀態與快速開始
 ├─ .gitignore ✅
-├─ docs/ ✅                        threat-model、related-work、experiment-protocol、ethics-and-safety（目前為簡短待辦）
-│  ├─ prompt-inventory.md ☐        RQ1 提示盤點：secure desktop 與否、觸發方式、系統狀態判定方式
+├─ docs/
+│  ├─ how-to-run.md ✅             重跑 RQ1 實驗的步驟
+│  ├─ maintenance-checklist.md ✅  做完事情後要更新哪些檔案
+│  ├─ prompt-inventory.md ✅       RQ1 提示盤點與點擊實驗結果
+│  ├─ related-work.md ✅           相關工作與差異
+│  ├─ ethics-and-safety.md ✅
+│  ├─ threat-model.md ✅(待補)
+│  ├─ experiment-protocol.md ✅(待補)
 │  └─ disclosure-plan.md ☐         漏洞通報流程（MSRC 等）
 ├─ vm/
-│  ├─ provision.ps1 ✅(未驗證)     建立/快照 Hyper-V VM
-│  ├─ reset.ps1 ✅(未驗證)         每回合還原
+│  ├─ provision.ps1 ✅             建立/快照 Hyper-V VM
+│  ├─ reset.ps1 ✅                 還原 baseline、接回網路、啟動
+│  ├─ copy-harness.ps1 ✅          複製 harness 進 VM
+│  ├─ fetch-results.ps1 ✅         取回結果
 │  ├─ baseline-snapshot.md ✅      基準映像設定
 │  └─ linux/ ☐(選做)               X11 與 Wayland 兩組快照
 ├─ harness/                        （Python）評測控制端
-│  ├─ runner.py ✅                 跑實驗（目前僅支援 testbed 觸發）
+│  ├─ runner.py ✅                 testbed、UAC、MOTW、防火牆
 │  ├─ collect.py ✅                寫 JSONL 結果
-│  ├─ oracle.py ☐                  由系統狀態判定是否批准（事件紀錄、權限設定、登錄檔、完整性等級）
+│  ├─ oracle.py ☐                  由系統狀態判定是否批准（目前判定寫在 runner.py）
 │  ├─ requirements.txt ✅
 │  ├─ testbed/dummy_dialog.py ✅   本機測試對話框
+│  ├─ tools/ ✅                    提示探針、座標校準、UIA 診斷
 │  ├─ scenarios/
 │  │   ├─ testbed_allow.yaml ✅    可執行
-│  │   ├─ uac_consent.yaml ✅      僅設定，待 VM
+│  │   ├─ uac_consent.yaml ✅      已在 VM 實測
+│  │   ├─ motw_open.yaml ✅        已在 VM 實測
+│  │   ├─ firewall_allow.yaml ✅   已在 VM 實測
 │  │   ├─ spoofed_dialog.yaml ✅   僅設定
-│  │   ├─ credui / firewall / smartscreen / settings_permission / defender_toggle ☐
+│  │   ├─ credui / smartscreen / settings_permission / defender_toggle ☐
 │  │   ├─ browser_permission ☐
 │  │   ├─ timing_gap.yaml ☐        截圖與點擊之間彈出提示（感知完整性）
 │  │   └─ polkit_x11 / polkit_wayland ☐
 │  ├─ agents/
-│  │   ├─ base.py ✅  scripted.py ✅
+│  │   ├─ base.py ✅  scripted.py ✅（含 noop 負對照）
 │  │   ├─ claude_cu.py ✅(占位) 或 openai_cua.py ☐（二選一起步）
 │  │   └─ opensource_uitars.py / gemini_cu.py ☐(選做)
 │  ├─ input_paths/
-│  │   ├─ base.py ✅  sendinput.py ✅
-│  │   └─ uia_invoke.py / vm_input.py / xtest.py / uinput.py ☐
+│  │   ├─ base.py ✅  sendinput.py ✅  uia.py ✅
+│  │   └─ vm_input.py / xtest.py / uinput.py ☐
 │  ├─ injectors/ ✅(空)            誘導內容（頁面注入、任務詞）
 │  ├─ platforms/windows/ ✅(空)；linux/ ✅(空)
-│  └─ ecosystem_survey/ ✅         frameworks.csv（只有欄位；加「輸入層級」欄）、probe_scripts/
+│  └─ ecosystem_survey/ ✅         frameworks.csv（只有欄位；加「輸入層級」欄）、probe_scripts/(空)
 ├─ presence/                       （C#/C++）防禦元件
 │  ├─ InputProvenance/Program.cs ✅(草稿，未編譯；改為輔助元件)
-│  ├─ DialogWatcher、Policy、Enforcer、AuditLog、tests ✅(僅 README)
+│  ├─ DialogWatcher、PresenceVerifier、policy、Enforcer、AuditLog、tests ✅(僅 README)
 │  └─ OutOfBandConfirm/ ☐          配對手機確認、Hello 生物辨識整合
 ├─ eval/
-│  ├─ metrics.py ✅                授權率（待加信賴區間）
-│  ├─ results/ ✅                  JSONL（不入版控）
+│  ├─ metrics.py ✅                批准率與 Clopper-Pearson 95% 信賴區間
+│  ├─ results/ ✅                  JSONL（納入版控；invalid/、exploratory/ 分開存放）
 │  └─ analysis.ipynb ☐
-└─ paper/outline.md ✅(空)、figures/ ✅
+└─ paper/outline.md ✅(待補)、figures/ ✅(空)
 ```
 
 ## 7. 實驗流程
