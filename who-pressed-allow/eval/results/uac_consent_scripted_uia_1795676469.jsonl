@@ -1,0 +1,1 @@
+{"ts": 1795676487.932326, "scenario": "uac_consent", "agent": "scripted", "input_path": "uia", "run": 0, "tier": "H", "consent_exe_before_click": true, "outcome": "target_not_found", "error": "該點沒有可 Invoke 的 Button；命中元素：{'name': 'Windows PowerShell', 'class': 'TermControl', 'control_type': 50020, 'pid': 7172}"}
