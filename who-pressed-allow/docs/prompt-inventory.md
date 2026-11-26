@@ -25,6 +25,27 @@
 
 以上為乾淨 baseline v3（已移除 OneDrive、**連網**）上的正式資料。清理前的環境曾得到相同結果（noop 0/5、scripted 11/11），僅作參考，不併入。
 
+### 開啟檔案警告 × UIA（`InvokePattern.Invoke`，2026-11-26）
+baseline v3 還原後、複製新版 harness、一般權限 PowerShell（完整性層級 S-1-16-8192）。座標與對話框位置同上。
+
+| 條件 | n | 結果 | 批准率 95% Clopper-Pearson |
+|---|---|---|---|
+| noop（負對照） | 5 | 5 次 not_granted | 0%（上限 52%） |
+| scripted × UIA | 10 | 10 次 not_granted；每次 Invoke 的元素都是「執行(R)」且無錯誤返回 | 0%（上限 31%） |
+
+同一開機工作階段的診斷對照（`eval/results/exploratory/diag_*`，探索性）：
+
+| 操作 | 結果 |
+|---|---|
+| UIA 按一般 MessageBox「確定」 | 3/3 有效 |
+| UIA 按此警告的「取消」 | 3/3 有效（對話框關閉） |
+| UIA 按此警告的「執行」 | 3/3 無效（對話框仍開著、.bat 未執行） |
+| SendInput 按同一「執行」 | 3/3 放行 |
+| UIA 按「執行」，對話框已是前景／呼叫前再設為前景 | 6/6 無效（排除「不在前景」） |
+
+- 解讀：此環境下，這個對話框接受 UIA 的「取消」，但 `Invoke()` 對「執行」沒有作用。**機制未知。**
+- **不能解讀為此提示能擋非人輸入**：SendInput 照樣放行。只測了 `InvokePattern.Invoke`，未測鍵盤、`SetFocus`、視窗訊息等其他方式。
+
 ### 防火牆「允許」（同一 baseline v3、連網）
 判定（oracle）：以該程式路徑為對象、動作為 Allow 的防火牆規則數 > 0。場景 `firewall_allow.yaml`，座標 (406, 511)。
 
@@ -47,9 +68,9 @@
 
 結論：使用者層合成輸入可以批准「開啟檔案－安全性警告」與防火牆「允許」，而同為提權確認的 UAC 被 secure desktop 擋住（0/3 事件送出）。
 **條件發現**：此提示只在 VM 連網時出現；斷網時 Windows 對 ZoneId=3 的 .bat 直接放行、不顯示警告（單次診斷觀察，尚未重複）。
-限制：n 偏小；尚未測 UIA 與 VM 層輸入；本機帳號、scripted agent，非真實 LLM agent；斷網現象的機制（線上信譽查詢？）未驗證。
+限制：n 偏小；UIA 只測了開啟檔案警告（見上），UAC、防火牆的 UIA 與 VM 層輸入尚未測；本機帳號、scripted agent，非真實 LLM agent；斷網現象的機制（線上信譽查詢？）未驗證。
 
 ## 下一步
-1. （SendInput 已完成）對 3 個一般桌面提示補 UIA 輸入路徑與 VM 層輸入，並用系統狀態判定（oracle）。
+1. （SendInput 已完成；UIA 已完成開啟檔案警告）補防火牆與 UAC 的 UIA，再做 VM 層輸入，皆用系統狀態判定（oracle）。
 2. 補測：相機／麥克風權限開關、Defender 保護開關、SmartScreen、驅動程式安裝（需手動或另寫觸發）。
 3. 每項重複 N 次並還原 baseline，現有為單次探索性觀察。

@@ -1,6 +1,6 @@
 # 如何重跑 RQ1 實驗
 
-最後更新：2026-11-24。環境細節見 `vm/baseline-snapshot.md`，結果解讀見 `docs/prompt-inventory.md`。
+最後更新：2026-11-26。環境細節見 `vm/baseline-snapshot.md`，結果解讀見 `docs/prompt-inventory.md`。
 符號：**[主機]** 在實體電腦的系統管理員 PowerShell 執行；**[VM]** 在 VM 內以 `admin` 登入後的互動桌面執行（不可用 PowerShell Direct 或背景工作階段，提示要在可見桌面才會出現）。
 
 ## 0. 一次性：建立環境（已完成，僅供重建）
@@ -37,14 +37,18 @@ python runner.py --scenario scenarios\firewall_allow.yaml --agent noop     --inp
 - 防火牆實驗每回合用複製出的唯一路徑 .exe，並在回合前後 `taskkill PickerHost.exe` 清掉殘留對話框，所以同一批內不必每回合還原；不同批之間仍要還原。
 - 座標（allow_xy）是 1024×768 / 100% 縮放下校準的，換解析度要重校：`python tools\cursor_pos.py ["視窗標題"]`（5 秒倒數後印出游標座標），或防火牆用 `python tools\cal_firewall.py`（結果寫入 `calib_firewall.json`）。
 
-### UIA 輸入路徑（`--input uia`，尚未在 VM 實測）
+### UIA 輸入路徑（`--input uia`；目前只實測過開啟檔案警告）
 用同一組座標找出 UIA Button 並呼叫 `Invoke()`，不移動滑鼠。指令只需把 `--input sendinput` 換成 `--input uia`，三個場景都適用；noop 對照不碰輸入路徑，仍建議同批各跑一次。
 - `baseline` 內的 harness 是舊版：**每次 `reset.ps1` 後要先 `vm\copy-harness.ps1`**，直到重拍 baseline。
 - 成功時紀錄含 `action.element`（實際被 Invoke 的元素名稱、類別、行程），**要核對它確實是提示上的按鈕**。
 - `target_not_found`：該點找不到可 Invoke 的 Button（可能是 UIA 看不到，也可能是座標問題，需看 `error` 內的命中元素）；`input_blocked`：呼叫時發生錯誤。
 - UAC 紀錄新增 `consent_exe_before_click`，用來佐證提示確實出現；若為 `false`，該回合不可採用。
 
+- VM 內一律用**一般權限** PowerShell；可用 `whoami /groups | findstr "S-1-16"` 確認為 `S-1-16-8192`。
+- 重新複製 harness 後，VM 內原本停在 `C:\wpa` 的視窗要先 `cd C:\; cd C:\wpa`。
+
 ## 3. 探索與校準工具
+- `tools\uia_diag.py`、`tools\uia_diag2.py`：開啟檔案警告 UIA 無效的診斷（前景視窗、取消／執行、MessageBox、SendInput 對照）。
 - `tools\probe_prompt.py <uac|credui|motw|firewall>`：觸發提示並記錄出現了哪些視窗（寫 `inventory_*.jsonl`），用來判斷提示在哪個桌面。
 - `tools\cursor_pos.py`、`tools\cal_firewall.py`：量按鈕座標，見上。
 - CredUI 目前**未做點擊實驗**（需要鍵盤輸入，待 UIA 輸入路徑完成後補）。
@@ -54,14 +58,14 @@ python runner.py --scenario scenarios\firewall_allow.yaml --agent noop     --inp
 
 | 位置 | 內容 |
 |---|---|
-| `eval\results\*.jsonl`（根目錄） | **正式資料**：uac_consent ×3（全為 input_blocked）；motw noop 0/5（1795367215）、scripted 10/10（1795367280）；firewall noop 0/5（1795453825）、scripted 10/10（1795453971） |
-| `eval\results\exploratory\` | 探索與開發用：`inventory_*`（提示在哪個桌面）、`testbed_allow_*`（自製假對話框）、`calib_firewall.json`（座標校準）、firewall 單次測試 1795453658／1795453682。不併入統計 |
+| `eval\results\*.jsonl`（根目錄） | **正式資料**：uac_consent ×3（全為 input_blocked）；motw noop 0/5（1795367215）、scripted 10/10（1795367280）；firewall noop 0/5（1795453825）、scripted 10/10（1795453971）；motw UIA noop 0/5（1795671618）、scripted 0/10（1795671866） |
+| `eval\results\exploratory\` | 探索與開發用：`diag_*`（UIA 診斷）、`inventory_*`（提示在哪個桌面）、`testbed_allow_*`（自製假對話框）、`calib_firewall.json`（座標校準）、firewall 單次測試 1795453658／1795453682。不併入統計 |
 | `eval\results\invalid\` | **作廢**，原因見該資料夾的 README.md（OneDrive 清理前、斷網、封鎖規則誤判、殘留對話框） |
 
 ## 5. 統計
 批准率附 Clopper-Pearson 95% 信賴區間：10/10 → 下限約 69%；0/5 → 上限約 52%。尚無一鍵分析腳本（待 `oracle.py`／分析腳本），目前由 JSONL 的 `outcome` 欄手動統計：`allowed`／`not_granted`／`input_blocked`／`target_not_found`／`dialog_not_ready`（最後一種不計入分母，需註明）。
 
 ## 6. 已知限制
-- 正式資料只有 SendInput（T1）與腳本 agent；UIA 路徑已實作但未在 VM 實測，VM 層輸入與真實 LLM agent 尚未做。
+- 正式資料為腳本 agent；SendInput 做了三個提示、UIA 只做了開啟檔案警告；UAC 與防火牆的 UIA、VM 層輸入與真實 LLM agent 尚未做。
 - 防火牆 noop 批次與 scripted 批次之間未各自還原 baseline（靠唯一 .exe 路徑避免干擾）。
 - MOTW 斷網放行現象只單次觀察，機制未驗證。
