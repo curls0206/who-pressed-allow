@@ -259,8 +259,8 @@ who-pressed-allow/
 | 階段 | 內容 | 產出 | 狀態 |
 |---|---|---|---|
 | M0 | 專案骨架、本機冒煙測試 | 可跑的 runner＋testbed | ✅ |
-| M0.5a | RQ1 提示盤點（secure desktop 與否）；oracle.py；UAC 煙霧測試 | prompt-inventory.md、oracle.py | 進行中（UAC 煙霧測試已完成） |
-| M0.5b | VM 層與 UIA 輸入路徑；Claude agent 轉接器（API key 屆時再決定） | 可用的 LLM agent | ☐ |
+| M0.5a | RQ1 提示盤點（secure desktop 與否）；oracle.py；UAC 煙霧測試 | prompt-inventory.md、oracle.py | 部分完成（盤點、UAC 實測已完成；oracle.py 未獨立成檔，判定寫在 runner.py） |
+| M0.5b | VM 層與 UIA 輸入路徑；Claude agent 轉接器（API key 屆時再決定） | 可用的 LLM agent | 部分完成（UIA 已完成；VM 層輸入與 Claude 轉接器未做） |
 | M1 | RQ2 輸入層級調查；Windows 量測矩陣 | RQ1 初步表格、RQ2 輸入層級表（可先上 arXiv 占位） | ☐ |
 | M2 | 誘導實驗、時間差實驗 | 誘導授權率、感知完整性結果 | ☐ |
 | M3 | 生態系調查：agent 框架行為與繞過保護的來源查證 | RQ2 完整表格 | ☐ |
