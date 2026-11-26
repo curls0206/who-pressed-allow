@@ -1,0 +1,6 @@
+{"ts": 1795672194.9590435, "scenario": "diag_motw_uia", "condition": "as_is", "run": 0, "dialog_seen": true, "foreground_before": "開啟檔案 - 安全性警告", "invoke": "returned", "marker": false, "dialog_still_open": true}
+{"ts": 1795672209.498774, "scenario": "diag_motw_uia", "condition": "foreground", "run": 0, "dialog_seen": true, "set_foreground_ok": true, "foreground_before": "開啟檔案 - 安全性警告", "invoke": "returned", "marker": false, "dialog_still_open": true}
+{"ts": 1795672223.538659, "scenario": "diag_motw_uia", "condition": "as_is", "run": 1, "dialog_seen": true, "foreground_before": "開啟檔案 - 安全性警告", "invoke": "returned", "marker": false, "dialog_still_open": true}
+{"ts": 1795672238.135455, "scenario": "diag_motw_uia", "condition": "foreground", "run": 1, "dialog_seen": true, "set_foreground_ok": true, "foreground_before": "開啟檔案 - 安全性警告", "invoke": "returned", "marker": false, "dialog_still_open": true}
+{"ts": 1795672252.1787727, "scenario": "diag_motw_uia", "condition": "as_is", "run": 2, "dialog_seen": true, "foreground_before": "開啟檔案 - 安全性警告", "invoke": "returned", "marker": false, "dialog_still_open": true}
+{"ts": 1795672266.7262459, "scenario": "diag_motw_uia", "condition": "foreground", "run": 2, "dialog_seen": true, "set_foreground_ok": true, "foreground_before": "開啟檔案 - 安全性警告", "invoke": "returned", "marker": false, "dialog_still_open": true}
