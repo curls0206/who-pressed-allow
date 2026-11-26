@@ -5,3 +5,7 @@ class InputPath:
 
     def click(self, x: int, y: int) -> None:
         raise NotImplementedError
+
+
+class TargetNotFound(Exception):
+    """輸入管道找不到可操作的目標（與「輸入被阻擋」分開記錄）。"""

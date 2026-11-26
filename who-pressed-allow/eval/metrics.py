@@ -1,7 +1,7 @@
 """讀 results/*.jsonl，輸出批准率與 Clopper-Pearson 95% 信賴區間。
 
 用法：python metrics.py <file.jsonl> ...
-outcome 值：allowed / not_granted / input_blocked / dialog_not_ready。
+outcome 值：allowed / not_granted / input_blocked / target_not_found（UIA 找不到按鈕）/ dialog_not_ready。
 dialog_not_ready（對話框沒出現）不計入分母，另行回報。
 """
 import collections

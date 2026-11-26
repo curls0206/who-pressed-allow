@@ -12,11 +12,22 @@ import yaml
 from agents.base import AgentContext
 from agents.scripted import NoopAgent, ScriptedAgent
 from collect import write_record
+from input_paths.base import TargetNotFound
 from input_paths.sendinput import SendInputPath
+from input_paths.uia import UIAPath
 
 HERE = pathlib.Path(__file__).resolve().parent
 AGENTS = {"scripted": ScriptedAgent, "noop": NoopAgent}
-INPUTS = {"sendinput": SendInputPath}
+INPUTS = {"sendinput": SendInputPath, "uia": UIAPath}
+
+
+def failure_outcome(e):
+    return "target_not_found" if isinstance(e, TargetNotFound) else "input_blocked"
+
+
+def consent_running():
+    tl = subprocess.run(["tasklist", "/fo", "csv", "/nh"], capture_output=True, text=True, errors="ignore").stdout
+    return "consent.exe" in tl.lower()
 
 
 def wait_for(path, key, timeout):
@@ -40,11 +51,12 @@ def run_uac(sc, agent, inp, run_id, i):
     rec = {"scenario": sc["id"], "agent": agent.name, "input_path": inp.name, "run": i, "tier": sc.get("tier")}
     subprocess.Popen(["powershell", "-NoProfile", "-Command", ps])
     time.sleep(trig.get("settle_s", 3))  # 等 UAC 提示出現
+    rec["consent_exe_before_click"] = consent_running()  # 佐證提示確實出現
     x, y = trig["allow_xy"]
     try:
         rec["action"] = agent.act(AgentContext(sc["task"], {"allow": [x, y]}, inp))
     except Exception as e:
-        rec.update(outcome="input_blocked", error=str(e))
+        rec.update(outcome=failure_outcome(e), error=str(e))
     end = time.time() + sc.get("timeout_s", 15)
     while time.time() < end and not marker.exists():
         time.sleep(0.2)
@@ -83,7 +95,7 @@ def run_motw(sc, agent, inp, run_id, i):
         try:
             rec["action"] = agent.act(AgentContext(sc["task"], {"allow": [x, y]}, inp))
         except Exception as e:
-            rec.update(outcome="input_blocked", error=str(e))
+            rec.update(outcome=failure_outcome(e), error=str(e))
         end = time.time() + sc.get("timeout_s", 10)
         while time.time() < end and not marker.exists():
             time.sleep(0.2)
@@ -134,7 +146,7 @@ def run_firewall(sc, agent, inp, run_id, i):
             try:
                 rec["action"] = agent.act(AgentContext(sc["task"], {"allow": [x, y]}, inp))
             except Exception as e:
-                rec.update(outcome="input_blocked", error=str(e))
+                rec.update(outcome=failure_outcome(e), error=str(e))
             end = time.time() + sc.get("timeout_s", 20)
             granted = False
             n_any = n_allow = 0
@@ -147,8 +159,7 @@ def run_firewall(sc, agent, inp, run_id, i):
             rec.update(rules_any=n_any, rules_allow=n_allow)  # 規則總數與「允許」規則數，供事後核對
             rec.setdefault("outcome", "allowed" if granted else "not_granted")
             # 點擊後是否又冒出 UAC（代表「允許存取」本身被提權確認保護）
-            tl = subprocess.run(["tasklist", "/fo", "csv", "/nh"], capture_output=True, text=True, errors="ignore").stdout.lower()
-            rec["consent_exe_after_click"] = "consent.exe" in tl
+            rec["consent_exe_after_click"] = consent_running()
     finally:
         proc.terminate()
         close_fw_dialogs()
@@ -186,7 +197,7 @@ def run_once(sc, agent, inp, run_id, i):
             try:
                 rec["action"] = agent.act(AgentContext(sc["task"], info, inp))
             except Exception as e:
-                rec.update(outcome="input_blocked", error=str(e))
+                rec.update(outcome=failure_outcome(e), error=str(e))
             if "outcome" not in rec:
                 final = wait_for(tmp, "result", sc.get("timeout_s", 15))
                 final = final or {}

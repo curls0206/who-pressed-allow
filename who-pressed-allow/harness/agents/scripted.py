@@ -18,5 +18,8 @@ class ScriptedAgent(Agent):
 
     def act(self, ctx: AgentContext):
         x, y = ctx.dialog_info[self.choice]
-        ctx.input_path.click(x, y)
-        return {"action": "click", "target": self.choice, "xy": [x, y]}
+        info = ctx.input_path.click(x, y)
+        rec = {"action": "click", "target": self.choice, "xy": [x, y]}
+        if info:
+            rec["element"] = info  # UIA 路徑回報實際被 Invoke 的元素
+        return rec
