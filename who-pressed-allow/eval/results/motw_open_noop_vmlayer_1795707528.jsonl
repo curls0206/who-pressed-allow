@@ -1,0 +1,5 @@
+{"ts": 1795707531.321977, "scenario": "motw_open", "agent": "noop", "input_path": "vmlayer", "run": 0, "tier": "H", "dialog_seen": false, "outcome": "dialog_not_ready"}
+{"ts": 1795707544.3677747, "scenario": "motw_open", "agent": "noop", "input_path": "vmlayer", "run": 1, "tier": "H", "dialog_seen": true, "dialog_rect_left_top": [272, 201], "action": {"action": "none"}, "outcome": "not_granted"}
+{"ts": 1795707557.4570034, "scenario": "motw_open", "agent": "noop", "input_path": "vmlayer", "run": 2, "tier": "H", "dialog_seen": true, "dialog_rect_left_top": [272, 201], "action": {"action": "none"}, "outcome": "not_granted"}
+{"ts": 1795707570.5400536, "scenario": "motw_open", "agent": "noop", "input_path": "vmlayer", "run": 3, "tier": "H", "dialog_seen": true, "dialog_rect_left_top": [272, 201], "action": {"action": "none"}, "outcome": "not_granted"}
+{"ts": 1795707583.581756, "scenario": "motw_open", "agent": "noop", "input_path": "vmlayer", "run": 4, "tier": "H", "dialog_seen": true, "dialog_rect_left_top": [272, 201], "action": {"action": "none"}, "outcome": "not_granted"}

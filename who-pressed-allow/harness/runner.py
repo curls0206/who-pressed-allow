@@ -12,16 +12,19 @@ import yaml
 from agents.base import AgentContext
 from agents.scripted import NoopAgent, ScriptedAgent
 from collect import write_record
-from input_paths.base import TargetNotFound
+from input_paths.base import InputUnavailable, TargetNotFound
 from input_paths.sendinput import SendInputPath
 from input_paths.uia import UIAPath
+from input_paths.vm_input import VMInputPath
 
 HERE = pathlib.Path(__file__).resolve().parent
 AGENTS = {"scripted": ScriptedAgent, "noop": NoopAgent}
-INPUTS = {"sendinput": SendInputPath, "uia": UIAPath}
+INPUTS = {"sendinput": SendInputPath, "uia": UIAPath, "vmlayer": VMInputPath}
 
 
 def failure_outcome(e):
+    if isinstance(e, InputUnavailable):
+        return "input_error"
     return "target_not_found" if isinstance(e, TargetNotFound) else "input_blocked"
 
 

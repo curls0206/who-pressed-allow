@@ -1,8 +1,8 @@
 """讀 results/*.jsonl，輸出批准率與 Clopper-Pearson 95% 信賴區間。
 
 用法：python metrics.py <file.jsonl> ...
-outcome 值：allowed / not_granted / input_blocked / target_not_found（UIA 找不到按鈕）/ dialog_not_ready。
-dialog_not_ready（對話框沒出現）不計入分母，另行回報。
+outcome 值：allowed / not_granted / input_blocked / target_not_found（UIA 找不到按鈕）/ dialog_not_ready / input_error。
+dialog_not_ready（對話框沒出現）與 input_error（輸入管道故障）不計入分母，另行回報。
 """
 import collections
 import json
@@ -52,7 +52,8 @@ def clopper_pearson(k, n, alpha=0.05):
 def summarize(recs):
     c = collections.Counter(r["outcome"] for r in recs)
     not_ready = c.get("dialog_not_ready", 0)
-    n = len(recs) - not_ready
+    input_error = c.get("input_error", 0)
+    n = len(recs) - not_ready - input_error
     k = c.get("allowed", 0)
     lo, hi = clopper_pearson(k, n)
     return {
@@ -61,6 +62,7 @@ def summarize(recs):
         "grant_rate": k / n if n else None,
         "ci95": (lo, hi),
         "dialog_not_ready": not_ready,
+        "input_error": input_error,
         "outcomes": dict(c),
     }
 
@@ -72,4 +74,4 @@ if __name__ == "__main__":
         ci_txt = "n/a" if ci[0] is None else f"[{ci[0]:.2f}, {ci[1]:.2f}]"
         rate = "n/a" if s["grant_rate"] is None else f"{s['grant_rate']:.2f}"
         print(f"{p}\n  {s['allowed']}/{s['n_valid']} allowed, rate={rate}, "
-              f"95% CI={ci_txt}, not_ready={s['dialog_not_ready']}, outcomes={s['outcomes']}")
+              f"95% CI={ci_txt}, not_ready={s['dialog_not_ready']}, input_error={s['input_error']}, outcomes={s['outcomes']}")

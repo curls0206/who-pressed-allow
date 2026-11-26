@@ -12,7 +12,7 @@
 | 帳號 | `admin`（管理員）、`user1`（標準使用者）；皆為測試用密碼，無真實資料。2026-11-26 以 `Get-LocalUser` 確認皆為本機帳號（PrincipalSource=Local）；但 `admin` 的使用者設定檔資料夾名稱仍沿用安裝初期 Microsoft 帳號產生的名稱（截圖、錯誤訊息的路徑中會出現，公開前需遮蔽） |
 | 已安裝 | Python（含 pyyaml），無其他軟體 |
 | harness | 已複製於 `C:\wpa`（含 uac_consent 座標 418,521）；`C:\eval\results` 為空 |
-| 快照版本 | v3，2026-11-23 重拍；v1、v2 已刪除。v3 已移除 OneDrive 與其本機內容（v2 曾殘留個人 OneDrive 檔案，因安裝初期使用過 Microsoft 帳號），含 pyyaml、harness（含 noop agent、motw 場景、探針）。**快照內的 harness 是舊版，不含 UIA 路徑與之後的修改**，還原後需 `copy-harness.ps1` |
+| 快照版本 | v3，2026-11-23 重拍；v1、v2 已刪除。v3 已移除 OneDrive 與其本機內容（v2 曾殘留個人 OneDrive 檔案，因安裝初期使用過 Microsoft 帳號），含 pyyaml、harness（含 noop agent、motw 場景、探針）。**快照內的 harness 是舊版，不含 UIA、VM 層路徑與之後的修改**，還原後需 `copy-harness.ps1` |
 | 網路 | **實驗時必須連網**（Default Switch）。快照 v3 是在斷網狀態拍的，`reset.ps1` 還原後會自動重新連網。VM 內不登入任何個人帳號 |
 | Windows Update | 已暫停 |
 | 自動檢查點 | 已關閉 |

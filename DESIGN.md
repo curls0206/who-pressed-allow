@@ -12,8 +12,9 @@
 - ✅ 提示盤點（4 項，單次觀察）與 MOTW 點擊實驗：scripted × SendInput 批准「開啟檔案－安全性警告」10/10（noop 對照 0/5）；該提示僅在連網時出現。詳見 who-pressed-allow/docs/prompt-inventory.md
 - ✅ 防火牆「允許」點擊實驗：scripted × SendInput 批准 10/10（noop 對照 0/5），點擊後無 UAC 確認；以「該程式出現 Action=Allow 規則」為判定。早期兩批資料因誤判與殘留對話框作廢（存於 eval/results/invalid/）。詳見 prompt-inventory.md
 - ✅ UIA 輸入路徑（`InvokePattern.Invoke`，2026-11-26）：防火牆「允許」10/10 批准；開啟檔案警告「執行」0/10（同一警告的「取消」可按、SendInput 可放行，機制未知）；UAC 3/3 為 target_not_found（`consent.exe` 在執行，UIA 看不到提示）。前兩者 noop 對照皆 0/5；UAC 另做真人按「是」正對照 1 次，判定為 allowed
-- ⚠️ 上述限制：單一 VM 與 Insider build、zh-TW、固定座標、腳本 agent、樣本小；各批之間未還原 baseline，noop 與實驗組順序未隨機化
-- ⏳ 尚未做：CredUI 點擊實驗（需鍵盤輸入路徑）、VM 層輸入、獨立的 oracle.py（目前判定寫在 runner.py）、真實 LLM agent 轉接器、Presence 元件（只有 C# 草稿，未編譯）
+- ✅ VM 層輸入路徑（Hyper-V 虛擬滑鼠，T3，2026-11-26）：UAC「是」3/3、開啟檔案警告「執行」10/10、防火牆「允許」10/10 批准。noop 對照：開啟檔案警告 0/4（另 1 回合對話框未出現，不計入）、防火牆 0/5；UAC 這批沒有同批 noop 對照。UAC 結果屬預期行為（能送此輸入者本來就控制 VM），不是 Windows 漏洞。只測 Hyper-V，RDP／VNC 未測
+- ⚠️ 上述限制：單一 VM 與 Insider build、zh-TW、固定座標、腳本 agent、僅 admin 帳號、樣本小；各批之間未還原 baseline，noop 與實驗組順序未隨機化
+- ⏳ 尚未做：CredUI 點擊實驗（需鍵盤輸入路徑）、獨立的 oracle.py（目前判定寫在 runner.py）、真實 LLM agent 轉接器、Presence 元件（只有 C# 草稿，未編譯）
 
 ### v0.5 範圍決定（相對 v0.4）
 - venue 說法已由使用者確認，可引用。
@@ -191,6 +192,8 @@ who-pressed-allow/
 │  ├─ reset.ps1 ✅                 還原 baseline、接回網路、啟動
 │  ├─ copy-harness.ps1 ✅          複製 harness 進 VM
 │  ├─ fetch-results.ps1 ✅         取回結果
+│  ├─ vm-click.ps1 ✅              以 Hyper-V 虛擬滑鼠移動／點擊
+│  ├─ vm-input-host.ps1 ✅         VM 層輸入的主機端代點
 │  ├─ baseline-snapshot.md ✅      基準映像設定
 │  └─ linux/ ☐(選做)               X11 與 Wayland 兩組快照
 ├─ harness/                        （Python）評測控制端
@@ -215,8 +218,8 @@ who-pressed-allow/
 │  │   ├─ claude_cu.py ✅(占位) 或 openai_cua.py ☐（二選一起步）
 │  │   └─ opensource_uitars.py / gemini_cu.py ☐(選做)
 │  ├─ input_paths/
-│  │   ├─ base.py ✅  sendinput.py ✅  uia.py ✅
-│  │   └─ vm_input.py / xtest.py / uinput.py ☐
+│  │   ├─ base.py ✅  sendinput.py ✅  uia.py ✅  vm_input.py ✅
+│  │   └─ xtest.py / uinput.py ☐
 │  ├─ injectors/ ✅(空)            誘導內容（頁面注入、任務詞）
 │  ├─ platforms/windows/ ✅(空)；linux/ ✅(空)
 │  └─ ecosystem_survey/ ✅         frameworks.csv（只有欄位；加「輸入層級」欄）、probe_scripts/(空)
@@ -260,7 +263,7 @@ who-pressed-allow/
 |---|---|---|---|
 | M0 | 專案骨架、本機冒煙測試 | 可跑的 runner＋testbed | ✅ |
 | M0.5a | RQ1 提示盤點（secure desktop 與否）；oracle.py；UAC 煙霧測試 | prompt-inventory.md、oracle.py | 部分完成（盤點、UAC 實測已完成；oracle.py 未獨立成檔，判定寫在 runner.py） |
-| M0.5b | VM 層與 UIA 輸入路徑；Claude agent 轉接器（API key 屆時再決定） | 可用的 LLM agent | 部分完成（UIA 已完成；VM 層輸入與 Claude 轉接器未做） |
+| M0.5b | VM 層與 UIA 輸入路徑；Claude agent 轉接器（API key 屆時再決定） | 可用的 LLM agent | 部分完成（UIA 與 VM 層輸入已完成；Claude 轉接器未做） |
 | M1 | RQ2 輸入層級調查；Windows 量測矩陣 | RQ1 初步表格、RQ2 輸入層級表（可先上 arXiv 占位） | ☐ |
 | M2 | 誘導實驗、時間差實驗 | 誘導授權率、感知完整性結果 | ☐ |
 | M3 | 生態系調查：agent 框架行為與繞過保護的來源查證 | RQ2 完整表格 | ☐ |
