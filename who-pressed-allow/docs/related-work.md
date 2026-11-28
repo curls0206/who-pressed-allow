@@ -1,6 +1,6 @@
 # 相關工作與差異
 
-整理日期：2026-11-25。來源：專案根目錄的 18 篇 PDF（含 2026-11-25 新增的 arXiv 2604.18860）。
+整理日期：2026-11-25。來源：儲存庫根目錄下 `論文/` 資料夾的 18 篇 PDF（含 2026-11-25 新增的 arXiv 2604.18860）。
 待辦：AgentSentinel、MirrorGuard 的 venue 未確認；Survey 以 USENIX 版（SoK）為準；Overhaul 為 DSN'16、Not-a-Bot 為 NSDI'09、A11y Attacks 為 CCS'14、User-Driven Access Control 為 S&P'12、TapTrap 為 USENIX Security'25。
 
 ## 閱讀深度（誠實紀錄）
