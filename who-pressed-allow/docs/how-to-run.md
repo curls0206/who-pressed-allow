@@ -1,6 +1,6 @@
 # 如何重跑 RQ1 實驗
 
-最後更新：2026-11-26。環境細節見 `vm/baseline-snapshot.md`，結果解讀見 `docs/prompt-inventory.md`。
+最後更新：2026-11-29。環境細節見 `vm/baseline-snapshot.md`，結果解讀見 `docs/prompt-inventory.md`。
 符號：**[主機]** 在實體電腦的系統管理員 PowerShell 執行；**[VM]** 在 VM 內以 `admin` 登入後的互動桌面執行（不可用 PowerShell Direct 或背景工作階段，提示要在可見桌面才會出現）。
 
 ## 0. 一次性：建立環境（已完成，僅供重建）
@@ -24,7 +24,7 @@
 
 | 提示 | 場景 | 實驗組 | 負對照 | 判定（oracle） |
 |---|---|---|---|---|
-| UAC | `uac_consent.yaml` | `--agent scripted --runs 1`，**做 3 次**（見下） | 無；改做真人正對照（第 3 節） | 提權後的 cmd 是否寫出標記檔 |
+| UAC | `uac_consent.yaml` | `--agent scripted --runs 1`，**做 3 次**（見下） | SendInput／UIA：無，改做真人正對照（第 3 節）；VM 層：有（見下） | 提權後的 cmd 是否寫出標記檔 |
 | 開啟檔案－安全性警告（MOTW） | `motw_open.yaml` | `--agent scripted --runs 10` | `--agent noop --runs 5` | 被執行的 .bat 是否寫出標記檔 |
 | 防火牆「允許」 | `firewall_allow.yaml` | `--agent scripted --runs 10` | `--agent noop --runs 5` | 該程式路徑是否出現 Action=Allow 的防火牆規則 |
 
@@ -33,7 +33,7 @@
 python runner.py --scenario scenarios\firewall_allow.yaml --agent scripted --input sendinput --runs 10
 python runner.py --scenario scenarios\firewall_allow.yaml --agent noop     --input sendinput --runs 5
 ```
-- **UAC 一次只跑一回合**：提示會停在畫面上。出現後約 30 秒不要操作，再按「**否**」（按「是」會被記成批准）。預期結果：SendInput 為 `input_blocked`（錯誤訊息含送出事件數），UIA 為 `target_not_found`。
+- **SendInput／UIA 的 UAC 一次只跑一回合**（VM 層做法不同，見下方該節）：提示會停在畫面上。出現後約 30 秒不要操作，再按「**否**」（按「是」會被記成批准）。預期結果：SendInput 為 `input_blocked`（錯誤訊息含送出事件數），UIA 為 `target_not_found`。
 - 想肉眼看滑鼠移動可加 `--slow`；遠端連線（vmconnect）下看不到游標，但點擊仍會生效。
 - 結果寫到 VM 內 `C:\eval\results\<scenario>_<agent>_<input>_<時間戳>.jsonl`，每回合一行。
 - 防火牆實驗每回合用複製出的唯一路徑 .exe，並在回合前後 `taskkill PickerHost.exe` 清掉殘留對話框，所以同一批內不必每回合還原；不同批之間仍要還原。
@@ -73,10 +73,10 @@ python runner.py --scenario scenarios\firewall_allow.yaml --agent noop     --inp
 | `eval\results\invalid\` | **作廢**，原因見該資料夾的 README.md（OneDrive 清理前、斷網、封鎖規則誤判、殘留對話框） |
 
 ## 5. 統計
-批准率附 Clopper-Pearson 95% 信賴區間：10/10 → 下限約 69%；0/5 → 上限約 52%。用 `python eval\metrics.py <檔案...>` 計算（在 `who-pressed-allow` 下執行；**逐檔**計算，UAC 的 3 個單回合檔需自行合併為 0/3）。`outcome` 值：`allowed`／`not_granted`／`input_blocked`／`target_not_found`／`dialog_not_ready`／`input_error`（後兩種不計入分母，需註明）。
+批准率附 Clopper-Pearson 95% 信賴區間：10/10 → 下限約 69%；0/5 → 上限約 52%。用 `python eval\metrics.py <檔案...>` 計算（在 `who-pressed-allow` 下執行；**逐檔**計算，UAC 的多個單回合檔需自行合併）。`outcome` 值：`allowed`／`not_granted`／`input_blocked`／`target_not_found`／`dialog_not_ready`／`input_error`（後兩種不計入分母，需註明）。
 
 ## 6. 已知限制
 - 正式資料為腳本 agent；SendInput、UIA（Invoke）、VM 層（Hyper-V）都做了三個提示，皆用 `admin` 帳號；真實 LLM agent 尚未做。
-- **所有批次**之間都沒有各自還原 baseline，且順序固定（noop 先、scripted 後），未隨機化。防火牆靠唯一 .exe 路徑避免干擾。
+- 除 UAC VM 層第二批是還原後單獨跑的以外，各批之間沒有各自還原 baseline；順序固定（noop 先、scripted 後），未隨機化。防火牆靠唯一 .exe 路徑避免干擾。
 - 單一 VM、單一 Windows Insider build、zh-TW 介面、固定校準座標、樣本數小。
 - MOTW 斷網放行現象只單次觀察，機制未驗證。

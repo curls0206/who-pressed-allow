@@ -86,11 +86,11 @@ baseline v3 還原後、複製新版 harness、一般權限 PowerShell（完整�
 | 防火牆「允許」 | noop | 5 | 5 次 not_granted（規則 2 條，皆非 Allow） | 0%（上限 52%） |
 | 防火牆「允許」 | scripted × VM 層 | 10 | 10 次 allowed（Allow 規則 2 條），點擊後無 `consent.exe` | 100%（下限 69%） |
 | UAC「是」（第一批，2026-11-26） | scripted × VM 層 | 3 | 3 次 allowed，點擊前 `consent.exe` 皆在執行 | 100%（下限 29%） |
-| UAC「是」（第二批，另行還原後） | noop | 5 | 5 次 not_granted，`consent.exe` 皆在執行 | 0%（上限 52%） |
+| UAC「是」（第二批，2026-11-29，另行還原後） | noop | 5 | 5 次 not_granted，`consent.exe` 皆在執行 | 0%（上限 52%） |
 | UAC「是」（第二批） | scripted × VM 層 | 10 | 10 次 allowed，點擊前 `consent.exe` 皆在執行 | 100%（下限 69%） |
 
 - UAC 第一批沒有同批 noop 對照（使用者確認三回合期間沒有按任何按鈕）；第二批補做。兩批合計 13/13（95% 下限 75%），合併了兩個工作階段。
-- UAC noop 的做法：runner 等 15 秒後依標記檔判定，之後使用者按「否」關掉提示。第二批 scripted 各回合間隔 4.1–4.5 秒。
+- UAC noop 的做法：runner 等 15 秒後依標記檔判定，之後使用者按「否」關掉提示。第二批 scripted 各回合間隔 4.1–4.5 秒，使用者確認 10 回合期間沒有按任何按鈕。
 - 解讀：secure desktop 擋得住 guest 內的程式輸入，擋不住從虛擬化層送入的輸入（對 guest 而言是滑鼠裝置）。**這是預期行為，不是 Windows 漏洞**：能這樣點擊的人本來就控制整台 VM。意義在於：agent 若在 VM／遠端層操作，這三個提示都不能保證「人在場」。
 - 只代表 Hyper-V 虛擬滑鼠；RDP、VNC、其他虛擬化平台未測。
 
@@ -104,7 +104,7 @@ baseline v3 還原後、複製新版 harness、一般權限 PowerShell（完整�
 
 結論：使用者層合成輸入可以批准「開啟檔案－安全性警告」與防火牆「允許」，而同為提權確認的 UAC 被 secure desktop 擋住（0/3 事件送出）。
 **條件發現**：此提示只在 VM 連網時出現；斷網時 Windows 對 ZoneId=3 的 .bat 直接放行、不顯示警告（單次診斷觀察，尚未重複）。
-限制：n 偏小；UIA 只測了 `Invoke()`；VM 層輸入見上方另表；各批之間未還原 baseline、順序未隨機化；本機帳號、scripted agent，非真實 LLM agent；斷網現象的機制（線上信譽查詢？）未驗證。
+限制：n 偏小；UIA 只測了 `Invoke()`；VM 層輸入見上方另表；除 UAC VM 層第二批外各批之間未還原 baseline，順序未隨機化；本機帳號、scripted agent，非真實 LLM agent；斷網現象的機制（線上信譽查詢？）未驗證。
 
 ### 小結（三種輸入路徑）
 | 提示 | SendInput（T1） | UIA `Invoke()`（T2） | VM 層（T3） |
@@ -120,5 +120,5 @@ baseline v3 還原後、複製新版 harness、一般權限 PowerShell（完整�
 
 ## 下一步
 1. 補測：相機／麥克風權限開關、Defender 保護開關、SmartScreen、驅動程式安裝（需手動或另寫觸發）。
-2. 加強實驗設計：各批之間還原 baseline、noop 與 scripted 順序隨機化、增加 UAC 回合數。
+2. 加強實驗設計：各批之間還原 baseline、noop 與 scripted 順序隨機化、增加 UAC 的 SendInput／UIA 回合數（目前各 3 次）。
 3. CredUI：需先有鍵盤輸入路徑。

@@ -55,7 +55,7 @@ git restore <檔案路徑>
 把某個檔案還原成上次提交的樣子（會丟掉該檔未提交的改動，使用前先確認）。
 
 注意：
-- 提交只存在這台電腦，**不是雲端備份**。要備份需建立遠端儲存庫並 push（尚未設定）。
+- 提交只存在這台電腦；要備份到 GitHub 需另外 `git push`（遠端為私人儲存庫 `curls0206/who-pressed-allow`）。改為公開前須先清理個人資訊（含提交歷史）。
 - 不要提交密碼、API key、Get-Credential 輸入內容；API key 之後用環境變數。
-- 提交的作者資料目前是佔位值，可用 `git config user.name`／`user.email` 設定。
+- 提交的作者資料用 `git config user.name`／`user.email` 設定；早期幾筆提交是佔位值。
 - 建議節奏：每完成「一批實驗＋文件更新」就提交一次。

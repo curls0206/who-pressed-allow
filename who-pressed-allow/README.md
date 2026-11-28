@@ -21,7 +21,7 @@ python runner.py --scenario scenarios/testbed_allow.yaml --agent scripted --inpu
 ## 目錄
 - `harness/` Python 評測控制端（場景、agent、輸入路徑、testbed）
 - `presence/` 防禦元件（C#/C++，目前只有占位與 InputProvenance 草稿）
-- `vm/` Hyper-V 腳本（已在實機使用：provision、reset、copy-harness、fetch-results）
+- `vm/` Hyper-V 腳本（已在實機使用：provision、reset、copy-harness、fetch-results、vm-click、vm-input-host）
 - `eval/` 指標與分析
 - `docs/` 威脅模型、實驗協定、倫理與安全
 - `paper/` 論文草稿
