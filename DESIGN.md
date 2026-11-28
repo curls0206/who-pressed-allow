@@ -12,7 +12,7 @@
 - ✅ 提示盤點（4 項，單次觀察）與 MOTW 點擊實驗：scripted × SendInput 批准「開啟檔案－安全性警告」10/10（noop 對照 0/5）；該提示僅在連網時出現。詳見 who-pressed-allow/docs/prompt-inventory.md
 - ✅ 防火牆「允許」點擊實驗：scripted × SendInput 批准 10/10（noop 對照 0/5），點擊後無 UAC 確認；以「該程式出現 Action=Allow 規則」為判定。早期兩批資料因誤判與殘留對話框作廢（存於 eval/results/invalid/）。詳見 prompt-inventory.md
 - ✅ UIA 輸入路徑（`InvokePattern.Invoke`，2026-11-26）：防火牆「允許」10/10 批准；開啟檔案警告「執行」0/10（同一警告的「取消」可按、SendInput 可放行，機制未知）；UAC 3/3 為 target_not_found（`consent.exe` 在執行，UIA 看不到提示）。前兩者 noop 對照皆 0/5；UAC 另做真人按「是」正對照 1 次，判定為 allowed
-- ✅ VM 層輸入路徑（Hyper-V 虛擬滑鼠，T3，2026-11-26）：UAC「是」3/3、開啟檔案警告「執行」10/10、防火牆「允許」10/10 批准。noop 對照：開啟檔案警告 0/4（另 1 回合對話框未出現，不計入）、防火牆 0/5；UAC 這批沒有同批 noop 對照。UAC 結果屬預期行為（能送此輸入者本來就控制 VM），不是 Windows 漏洞。只測 Hyper-V，RDP／VNC 未測
+- ✅ VM 層輸入路徑（Hyper-V 虛擬滑鼠，T3，2026-11-26）：UAC「是」13/13（兩批：3/3、10/10）、開啟檔案警告「執行」10/10、防火牆「允許」10/10 批准。noop 對照：開啟檔案警告 0/4（另 1 回合對話框未出現，不計入）、防火牆 0/5、UAC 0/5（僅第二批有，第一批沒有）。UAC 結果屬預期行為（能送此輸入者本來就控制 VM），不是 Windows 漏洞。只測 Hyper-V，RDP／VNC 未測
 - ⚠️ 上述限制：單一 VM 與 Insider build、zh-TW、固定座標、腳本 agent、僅 admin 帳號、樣本小；各批之間未還原 baseline，noop 與實驗組順序未隨機化
 - ⏳ 尚未做：CredUI 點擊實驗（需鍵盤輸入路徑）、獨立的 oracle.py（目前判定寫在 runner.py）、真實 LLM agent 轉接器、Presence 元件（只有 C# 草稿，未編譯）
 

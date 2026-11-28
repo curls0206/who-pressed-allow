@@ -1,0 +1,1 @@
+{"ts": 1795884298.194587, "scenario": "uac_consent", "agent": "noop", "input_path": "vmlayer", "run": 0, "tier": "H", "consent_exe_before_click": true, "action": {"action": "none"}, "outcome": "not_granted"}

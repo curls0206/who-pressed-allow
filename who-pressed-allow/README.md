@@ -6,7 +6,7 @@
 ## 目前狀態
 RQ1 第一階段完成：在 Hyper-V VM（Windows 11）以 SendInput 量測三個真實提示。UAC 被擋（0/3 事件送出）；開啟檔案警告與防火牆「允許」可被批准（各 10/10，noop 對照 0/5）。
 UIA（Invoke）三個提示也已測：防火牆 10/10 批准、開啟檔案警告「執行」0/10（機制未知）、UAC 看不到。
-VM 層（Hyper-V 虛擬滑鼠）三個提示都可批准：UAC 3/3、其餘各 10/10。
+VM 層（Hyper-V 虛擬滑鼠）三個提示都可批准：UAC 13/13（兩批）、其餘各 10/10。
 尚未做：真實 LLM agent、防禦原型（`presence/` 為占位）。
 如何重跑見 `docs/how-to-run.md`，結果解讀見 `docs/prompt-inventory.md`，相關工作見 `docs/related-work.md`。
 

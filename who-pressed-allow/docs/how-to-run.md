@@ -50,7 +50,7 @@ python runner.py --scenario scenarios\firewall_allow.yaml --agent noop     --inp
 點擊由主機的 Hyper-V 虛擬滑鼠送出，所以要多開一個主機端視窗。
 1. **[主機]** 另開系統管理員 PowerShell，執行 `.\vm\vm-input-host.ps1`（輸入 VM admin 帳密），看到 `Waiting for click requests...` 後保持開著。**每次還原 VM 後要重新啟動它。**
 2. **[VM]** 指令把 `--input` 換成 `--input vmlayer`。按 Enter 後把實體滑鼠移出 VM 視窗。
-3. **UAC**：一樣 `--runs 1` 做 3 次，但預期提示會被代點「是」，期間不要按任何按鈕；若提示停住超過約 30 秒，按「否」。
+3. **UAC**：實驗組可直接 `--runs 10`，提示會被代點「是」，期間不要按任何按鈕；若提示停住超過約 30 秒，按「否」。負對照 `--agent noop --runs 1` 做 5 次，每次等約 30 秒後按「否」（出現紅字「操作被使用者取消」屬正常）。
 4. 全部跑完、取回結果後，在主機端視窗按 `Ctrl+C`。
 - `input_error`：主機端沒回應或 WMI 呼叫失敗，屬實驗故障，不計入分母；檢查主機端視窗。
 - 新開的主機視窗若出現「已停用指令碼執行」：`Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned`（只影響該視窗）。
@@ -68,7 +68,7 @@ python runner.py --scenario scenarios\firewall_allow.yaml --agent noop     --inp
 
 | 位置 | 內容 |
 |---|---|
-| `eval\results\*.jsonl`（根目錄） | **正式資料**：uac_consent ×3（全為 input_blocked）；motw noop 0/5（1795367215）、scripted 10/10（1795367280）；firewall noop 0/5（1795453825）、scripted 10/10（1795453971）；motw UIA noop 0/5（1795671618）、scripted 0/10（1795671866）；firewall UIA noop 0/5（1795673764）、scripted 10/10（1795674097）；uac_consent UIA ×3（全為 target_not_found）；VM 層：motw noop 0/4＋1 dialog_not_ready（1795707528）、scripted 10/10（1795707801）；firewall noop 0/5（1795707946）、scripted 10/10（1795708186）；uac_consent ×3（1795708482／495／501，全為 allowed） |
+| `eval\results\*.jsonl`（根目錄） | **正式資料**：uac_consent ×3（全為 input_blocked）；motw noop 0/5（1795367215）、scripted 10/10（1795367280）；firewall noop 0/5（1795453825）、scripted 10/10（1795453971）；motw UIA noop 0/5（1795671618）、scripted 0/10（1795671866）；firewall UIA noop 0/5（1795673764）、scripted 10/10（1795674097）；uac_consent UIA ×3（全為 target_not_found）；VM 層：motw noop 0/4＋1 dialog_not_ready（1795707528）、scripted 10/10（1795707801）；firewall noop 0/5（1795707946）、scripted 10/10（1795708186）；uac_consent ×3（1795708482／495／501，全為 allowed）；uac_consent VM 層第二批：noop 0/5（1795884225～884499 共 5 檔）、scripted 10/10（1795884694） |
 | `eval\results\exploratory\` | 探索與開發用：`human_positive_control_uac_*`（真人按「是」的正對照）、`diag_*`（UIA 診斷）、`inventory_*`（提示在哪個桌面）、`testbed_allow_*`（自製假對話框）、`calib_firewall.json`（座標校準）、firewall 單次測試 1795453658／1795453682。不併入統計 |
 | `eval\results\invalid\` | **作廢**，原因見該資料夾的 README.md（OneDrive 清理前、斷網、封鎖規則誤判、殘留對話框） |
 
