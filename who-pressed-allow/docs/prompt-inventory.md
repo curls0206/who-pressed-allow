@@ -134,7 +134,7 @@ pyautogui 0.9.54，`pyautogui.click` 預設設定（fail-safe 開啟）。baseli
 限制：n 偏小；UIA 只測了 `Invoke()`；VM 層輸入見上方另表；只有 UAC 的第二批（VM 層一次還原；SendInput 與 UIA 共用一次還原）是還原後執行，其餘各批之間未各自還原 baseline；順序未隨機化；本機帳號、scripted agent，非真實 LLM agent；斷網現象的機制（線上信譽查詢？）未驗證。
 
 ### 小結（三種輸入路徑）
-| 提示 | SendInput（T1） | UIA `Invoke()`（T2） | VM 層（T3） |
+| 提示 | SendInput（T1） | UIA `Invoke()`（T1，無 UIAccess） | VM 層（T3） |
 |---|---|---|---|
 | UAC | 擋住（0/10 批准） | 看不到提示（0/10 批准） | 13/13 批准（兩批） |
 | 開啟檔案－安全性警告「執行」 | 10/10 批准 | 0/10（「取消」可按；機制未知） | 10/10 批准 |
