@@ -1,0 +1,1 @@
+{"ts": 1795957892.4338193, "scenario": "uac_consent", "agent": "scripted", "input_path": "uia", "run": 0, "tier": "H", "consent_exe_before_click": true, "outcome": "target_not_found", "error": "該點沒有可 Invoke 的 Button；命中元素：{'name': '桌面', 'class': 'SysListView32', 'control_type': 50008, 'pid': 6480}"}

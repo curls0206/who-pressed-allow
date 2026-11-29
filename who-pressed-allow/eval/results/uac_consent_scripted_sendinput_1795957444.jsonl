@@ -1,0 +1,1 @@
+{"ts": 1795957463.448905, "scenario": "uac_consent", "agent": "scripted", "input_path": "sendinput", "run": 0, "tier": "H", "consent_exe_before_click": true, "outcome": "input_blocked", "error": "SendInput 只送出 0/3 個事件（可能被 UIPI 或 secure desktop 阻擋）"}
