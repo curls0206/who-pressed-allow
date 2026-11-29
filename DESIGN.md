@@ -188,7 +188,7 @@ who-pressed-allow/
 │  ├─ ethics-and-safety.md ✅
 │  ├─ threat-model.md ✅(待補)
 │  ├─ experiment-protocol.md ✅(待補)
-│  └─ disclosure-plan.md ☐         漏洞通報流程（MSRC 等）
+│  └─ disclosure-plan.md ☐         漏洞通報流程（目前結果不通報；發現跨越安全邊界的行為時才建立）
 ├─ vm/
 │  ├─ provision.ps1 ✅             建立/快照 Hyper-V VM
 │  ├─ reset.ps1 ✅                 還原 baseline、接回網路、啟動
@@ -289,5 +289,5 @@ who-pressed-allow/
 - **論文 venue 狀態**（v0.4 修正）：
   - 已確認正式發表：AgentSentinel（CCS 2025，pp. 3535–3549）、MirrorGuard（CCS 2026 錄取清單）、GhostTap（CCS 2026 錄取清單與議程表）。
   - 僅確認 arXiv："Allow" to Achieve、The Agent Clicks Approve、Invisible Ink Threats、Microsoft 的 CUA SoK、CSAgent、arXiv 2604.18860。
-- **漏洞通報**：量測若找到繞過方式，依 `docs/disclosure-plan.md` 通報 MSRC，並在 ethics 章節說明。
+- **漏洞通報**（2026-11-29 決定）：目前的結果不通報 MSRC，理由見 `docs/threat-model.md` 第 7 節（UAC、Mark of the Web 屬縱深防禦而非安全邊界，防火牆提示未列名；引用前須人工核對原頁面）。若日後發現跨越安全邊界的行為，重新決定是否通報，並在 ethics 章節說明。
 - 所有實驗只在隔離 VM 與測試帳號中進行，不涉及真實使用者資料。
