@@ -14,7 +14,8 @@
 - ✅ UIA 輸入路徑（`InvokePattern.Invoke`，2026-11-26）：防火牆「允許」10/10 批准；開啟檔案警告「執行」0/10（同一警告的「取消」可按、SendInput 可放行，機制未知）；UAC 3/3 為 target_not_found（`consent.exe` 在執行，UIA 看不到提示），第二批（2026-11-29）10/10 相同。前兩者 noop 對照皆 0/5；UAC 另做真人按「是」正對照 1 次，判定為 allowed
 - ✅ VM 層輸入路徑（Hyper-V 虛擬滑鼠，T3，2026-11-26；UAC 第二批 2026-11-29）：UAC「是」13/13（兩批：3/3、10/10）、開啟檔案警告「執行」10/10、防火牆「允許」10/10 批准。noop 對照：開啟檔案警告 0/4（另 1 回合對話框未出現，不計入）、防火牆 0/5、UAC 0/5（僅第二批有，第一批沒有）。UAC 結果屬預期行為（能送此輸入者本來就控制 VM），不是 Windows 漏洞。只測 Hyper-V，RDP／VNC 未測
 - ⚠️ 上述限制：單一 VM 與 Insider build、zh-TW、固定座標、腳本 agent、僅 admin 帳號、樣本小；只有 UAC 的第二批（VM 層一次還原；SendInput 與 UIA 共用一次還原）是還原後執行，其餘各批之間未各自還原 baseline；UAC SendInput／UIA 第二批沒有同批的 noop 或正對照，noop 與實驗組順序未隨機化
-- 🟡 RQ2 輸入層級調查（初步，2026-11-29）：13 項靜態閱讀原始碼或官方文件，未實際執行任何框架；查到原始碼的 Windows 專案沒有一個預設從虛擬化層送輸入；閉源產品機制不明。詳見 who-pressed-allow/docs/ecosystem-input-level.md
+- ✅ 函式庫實測 pyautogui 0.9.54（2026-11-29，預設設定）：開啟檔案警告「執行」10/10、防火牆「允許」10/10 批准（noop 皆 0/5）；UAC 0/10，因 secure desktop 上讀不到游標、pyautogui 的 fail-safe 在點擊前中止（未測到點擊送出後是否被擋；UAC 這批沒有 noop）。pywinauto 未測（VM 缺 Visual C++ 執行元件）
+- 🟡 RQ2 輸入層級調查（初步，2026-11-29）：13 項靜態閱讀原始碼或官方文件，未實際執行任何框架（僅底層函式庫 pyautogui 另有實測）；查到原始碼的 Windows 專案沒有一個預設從虛擬化層送輸入；閉源產品機制不明。詳見 who-pressed-allow/docs/ecosystem-input-level.md
 - ⏳ 尚未做：CredUI 點擊實驗（需鍵盤輸入路徑）、獨立的 oracle.py（目前判定寫在 runner.py）、真實 LLM agent 轉接器、Presence 元件（只有 C# 草稿，未編譯）
 
 ### v0.5 範圍決定（相對 v0.4）
@@ -219,7 +220,7 @@ who-pressed-allow/
 │  │   ├─ claude_cu.py ✅(占位) 或 openai_cua.py ☐（二選一起步）
 │  │   └─ opensource_uitars.py / gemini_cu.py ☐(選做)
 │  ├─ input_paths/
-│  │   ├─ base.py ✅  sendinput.py ✅  uia.py ✅  vm_input.py ✅
+│  │   ├─ base.py ✅  sendinput.py ✅  uia.py ✅  vm_input.py ✅  lib_paths.py ✅
 │  │   └─ xtest.py / uinput.py ☐
 │  ├─ injectors/ ✅(空)            誘導內容（頁面注入、任務詞）
 │  ├─ platforms/windows/ ✅(空)；linux/ ✅(空)
@@ -265,7 +266,7 @@ who-pressed-allow/
 | M0 | 專案骨架、本機冒煙測試 | 可跑的 runner＋testbed | ✅ |
 | M0.5a | RQ1 提示盤點（secure desktop 與否）；oracle.py；UAC 煙霧測試 | prompt-inventory.md、oracle.py | 部分完成（盤點、UAC 實測已完成；oracle.py 未獨立成檔，判定寫在 runner.py） |
 | M0.5b | VM 層與 UIA 輸入路徑；Claude agent 轉接器（API key 屆時再決定） | 可用的 LLM agent | 部分完成（UIA 與 VM 層輸入已完成；Claude 轉接器未做） |
-| M1 | RQ2 輸入層級調查；Windows 量測矩陣 | RQ1 初步表格、RQ2 輸入層級表（可先上 arXiv 占位） | 部分完成（RQ1 三個提示×三種輸入路徑已量；RQ2 僅靜態閱讀，框架未實測） |
+| M1 | RQ2 輸入層級調查；Windows 量測矩陣 | RQ1 初步表格、RQ2 輸入層級表（可先上 arXiv 占位） | 部分完成（RQ1 三個提示×三種輸入路徑已量；RQ2 靜態閱讀＋pyautogui 實測，框架本身未實測） |
 | M2 | 誘導實驗、時間差實驗 | 誘導授權率、感知完整性結果 | ☐ |
 | M3 | 生態系調查：agent 框架行為與繞過保護的來源查證 | RQ2 完整表格 | ☐ |
 | M4 | Presence MVP：Dialog Watcher＋Policy 清單＋輸入來源輔助＋稽核（頻外確認僅設計） | 可運作原型 | ☐ |

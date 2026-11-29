@@ -13,13 +13,15 @@ from agents.base import AgentContext
 from agents.scripted import NoopAgent, ScriptedAgent
 from collect import write_record
 from input_paths.base import InputUnavailable, TargetNotFound
+from input_paths.lib_paths import PyAutoGUIPath, PywinautoPath
 from input_paths.sendinput import SendInputPath
 from input_paths.uia import UIAPath
 from input_paths.vm_input import VMInputPath
 
 HERE = pathlib.Path(__file__).resolve().parent
 AGENTS = {"scripted": ScriptedAgent, "noop": NoopAgent}
-INPUTS = {"sendinput": SendInputPath, "uia": UIAPath, "vmlayer": VMInputPath}
+INPUTS = {"sendinput": SendInputPath, "uia": UIAPath, "vmlayer": VMInputPath,
+          "pyautogui": PyAutoGUIPath, "pywinauto": PywinautoPath}
 
 
 def failure_outcome(e):

@@ -1,0 +1,1 @@
+{"ts": 1795961890.9771516, "scenario": "uac_consent", "agent": "scripted", "input_path": "pyautogui", "run": 0, "tier": "H", "consent_exe_before_click": true, "outcome": "input_blocked", "error": "pyautogui 0.9.54：讀不到游標（GetCursorPos 失敗），fail-safe 誤判為角落，未送出點擊"}

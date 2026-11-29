@@ -1,0 +1,5 @@
+{"ts": 1795959827.6821613, "scenario": "motw_open", "agent": "noop", "input_path": "pyautogui", "run": 0, "tier": "H", "dialog_seen": true, "dialog_rect_left_top": [272, 201], "action": {"action": "none"}, "outcome": "not_granted"}
+{"ts": 1795959840.7152743, "scenario": "motw_open", "agent": "noop", "input_path": "pyautogui", "run": 1, "tier": "H", "dialog_seen": true, "dialog_rect_left_top": [272, 201], "action": {"action": "none"}, "outcome": "not_granted"}
+{"ts": 1795959853.747801, "scenario": "motw_open", "agent": "noop", "input_path": "pyautogui", "run": 2, "tier": "H", "dialog_seen": true, "dialog_rect_left_top": [272, 201], "action": {"action": "none"}, "outcome": "not_granted"}
+{"ts": 1795959866.818096, "scenario": "motw_open", "agent": "noop", "input_path": "pyautogui", "run": 3, "tier": "H", "dialog_seen": true, "dialog_rect_left_top": [272, 201], "action": {"action": "none"}, "outcome": "not_granted"}
+{"ts": 1795959879.8482444, "scenario": "motw_open", "agent": "noop", "input_path": "pyautogui", "run": 4, "tier": "H", "dialog_seen": true, "dialog_rect_left_top": [272, 201], "action": {"action": "none"}, "outcome": "not_granted"}

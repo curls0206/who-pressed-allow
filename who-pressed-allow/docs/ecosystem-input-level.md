@@ -23,11 +23,12 @@
 4. cua-driver 預設的 PostMessage 是本專案**還沒測**的第四種路徑。
 5. ChatGPT／Codex 文件聲明不能批准安全與隱私權限提示。這是產品層的說法，本專案**未驗證**，也不知道涵蓋哪些提示。
 
-## 與 RQ1 的關係（推論，未實測這些框架）
-RQ1 測的是 SendInput；`mouse_event` 同屬使用者層合成輸入（Microsoft 文件稱其已由 SendInput 取代），但本專案沒有單獨測。
-若行為相同，上列使用者層專案會：被 UAC 的 secure desktop 擋住，但能批准開啟檔案警告與防火牆「允許」。
+## 與 RQ1 的關係（框架本身未實測）
+**已實測（底層函式庫，2026-11-29）**：pyautogui 0.9.54 預設設定可批准開啟檔案警告與防火牆「允許」（各 10/10）；UAC 0/10，因讀不到游標而在點擊前自行中止。詳見 prompt-inventory.md。
+
+**仍是推論**：使用 pyautogui 或同類呼叫的框架在前兩個提示上會有相同結果（框架可能改設定或換座標方式，未實測）。`mouse_event` 在 UAC 畫面實際送出後是否被擋，本專案沒有測到。
 
 ## 尚待處理
-- 實測一兩個框架或其底層函式庫（pyautogui／pywinauto）確認上述推論。
+- 實測一兩個框架本身；pywinauto；pyautogui 關閉 fail-safe 的 UAC 行為。
 - 評估是否在 RQ1 加入 PostMessage 路徑。
 - 遠端桌面（RDP、VNC）類部署的輸入層級。

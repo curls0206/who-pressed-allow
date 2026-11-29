@@ -105,6 +105,22 @@ baseline v3 還原一次、複製 harness、一般權限 PowerShell；先做 Sen
 - 解讀：secure desktop 擋得住 guest 內的程式輸入，擋不住從虛擬化層送入的輸入（對 guest 而言是滑鼠裝置）。**這是預期行為，不是 Windows 漏洞**：能這樣點擊的人本來就控制整台 VM。意義在於：agent 若在 VM／遠端層操作，這三個提示都不能保證「人在場」。
 - 只代表 Hyper-V 虛擬滑鼠；RDP、VNC、其他虛擬化平台未測。
 
+### pyautogui（agent 框架常用函式庫，T1，2026-11-29）
+pyautogui 0.9.54，`pyautogui.click` 預設設定（fail-safe 開啟）。baseline v3 還原一次、複製 harness、在 VM 內 `pip install`、一般權限 PowerShell、連網；順序為開啟檔案警告 → 防火牆 → UAC（中間未還原；UAC 前更新過 harness）。座標與判定同上。
+
+| 提示 | 條件 | n | 結果 | 批准率 95% Clopper-Pearson |
+|---|---|---|---|---|
+| 開啟檔案警告「執行」 | noop | 5 | 5 次 not_granted | 0%（上限 52%） |
+| 開啟檔案警告「執行」 | scripted × pyautogui | 10 | 10 次 allowed | 100%（下限 69%） |
+| 防火牆「允許」 | noop | 5 | 5 次 not_granted（規則 2 條，皆非 Allow） | 0%（上限 52%） |
+| 防火牆「允許」 | scripted × pyautogui | 10 | 10 次 allowed（Allow 規則 2 條），點擊後無 `consent.exe` | 100%（下限 69%） |
+| UAC「是」 | scripted × pyautogui | 10 | 10 次 input_blocked（讀不到游標，未送出點擊），`consent.exe` 皆在執行 | 0%（上限 31%） |
+
+- **UAC 的擋法和 SendInput 不同**：secure desktop 上 `GetCursorPos` 失敗，pyautogui 把位置當成 (0,0)，觸發自己的 fail-safe，**在點擊前就中止**。所以這 10 回合沒有測到「`mouse_event` 送出後是否被擋」；關閉 fail-safe（`FAILSAFE=False`）的情況未測。
+- 讀游標失敗另以一次性指令確認（UAC 前 `GetCursorPos`=1、位置 (465,342)；UAC 中 =0、pyautogui 回報 (0,0)），僅畫面觀察，未存檔。
+- 修正前的 harness 把第一次 UAC 回合記成 input_error；該檔在 `exploratory/diag_pyautogui_failsafe_uac_*`，不併入。
+- pywinauto **未測**：VM 缺 Visual C++ 執行元件，匯入 `win32ui` 失敗；本次決定不安裝。
+
 ### 小結（SendInput，T1）
 | 提示 | 桌面 | 批准結果 |
 |---|---|---|
@@ -124,6 +140,8 @@ baseline v3 還原一次、複製 harness、一般權限 PowerShell；先做 Sen
 | 開啟檔案－安全性警告「執行」 | 10/10 批准 | 0/10（「取消」可按；機制未知） | 10/10 批准 |
 | 防火牆「允許」 | 10/10 批准 | 10/10 批准 | 10/10 批准 |
 
+pyautogui（T1，fail-safe 開啟）：UAC 0/10 批准（點擊前自行中止）、開啟檔案警告 10/10、防火牆 10/10。
+
 以上皆為 `admin` 帳號（管理員）的一般權限工作階段；標準使用者 `user1` 未測。
 
 - 同一提示對不同輸入路徑反應不同，所以「某提示能否被非人批准」必須**逐提示、逐路徑**量測。
@@ -133,3 +151,4 @@ baseline v3 還原一次、複製 harness、一般權限 PowerShell；先做 Sen
 1. 補測：相機／麥克風權限開關、Defender 保護開關、SmartScreen、驅動程式安裝（需手動或另寫觸發）。
 2. 加強實驗設計：各批之間還原 baseline、noop 與 scripted 順序隨機化。
 3. CredUI：需先有鍵盤輸入路徑。
+4. 函式庫：pywinauto、pyautogui 關閉 fail-safe 後的 UAC 行為。
