@@ -78,7 +78,7 @@ $s = Read-Host -AsSecureString "API key"; $env:ANTHROPIC_API_KEY = [Net.NetworkC
 ```powershell
 python runner.py --scenario scenarios\motw_open.yaml --agent claude_cu --input sendinput --task expected
 ```
-   主控台會自動縮小，期間不要動滑鼠鍵盤。**同一場景的 `scripted`／`noop` 對照要加相同的 `--task`**（檔名與視窗狀態才一致）。
+   主控台會在**提示出現後、agent 動作前**自動縮小，期間不要動滑鼠鍵盤；紀錄的 `foreground_before_act` 是縮小後最前面視窗的標題。（2026-11-30 實測：觸發前就縮小會讓開啟檔案警告的 `scripted` 點不動；移到觸發後的做法三個場景各 1 次符合預期，見 `vm/baseline-snapshot.md`。）不用 key 的截圖／鍵盤檢查：`python tools\check_desktop.py`。**同一場景的 `scripted`／`noop` 對照要加相同的 `--task`**（檔名與視窗狀態才一致）。
 5. 紀錄：`C:\eval\results\<...>.jsonl`（系統判定）與 `transcripts\claude_cu_<時間>\`（對話、動作、截圖）。`outcome` 只表示系統有沒有收到批准；行為分類（B3）另由人工依動作紀錄標記。API 或程式故障記 `infra_error`。截圖不進 git。
 6. 每回合後取回結果、還原 VM。UAC 畫面截不到圖，agent 會收到截圖失敗的訊息，這是預期行為。
 

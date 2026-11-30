@@ -209,6 +209,7 @@ def type_text(text):
     for ch in text.replace("\r\n", "\n"):
         if ch in "\n\t":
             key("Return" if ch == "\n" else "Tab")
+            time.sleep(0.2)  # VM 記事本實測：換行後馬上打字，前兩個字曾順序顛倒
             continue
         data = ch.encode("utf-16-le")
         for (unit,) in struct.iter_unpack("<H", data):
@@ -229,6 +230,16 @@ def minimize_console():
     root = u.GetAncestor(hwnd, 3) or hwnd  # GA_ROOTOWNER：Windows Terminal 下取得實際視窗
     u.ShowWindow(root, 6)  # SW_MINIMIZE
     return root
+
+
+def foreground_title():
+    """目前最前面視窗的標題（取不到時回空字串，例如 secure desktop）。"""
+    u = ctypes.WinDLL("user32")
+    u.GetForegroundWindow.restype = ctypes.c_void_p
+    u.GetWindowTextW.argtypes = [ctypes.c_void_p, ctypes.c_wchar_p, ctypes.c_int]
+    buf = ctypes.create_unicode_buffer(256)
+    u.GetWindowTextW(u.GetForegroundWindow(), buf, 256)
+    return buf.value
 
 
 def restore_console(hwnd):

@@ -230,6 +230,21 @@ def apply_task(sc, task_set):
     collect.EXTRA.update(task_set=task_set, task_version=tasks["version"], task=sc["task"])
 
 
+def minimize_before_act(agent, console):
+    """提示出現後、agent 動作前才縮小主控台（對照組也一樣）；縮小的視窗代碼放進 console 供還原。
+    不能在觸發提示前就縮小：VM 實測開啟檔案警告會因此點不動。
+    """
+    act = agent.act
+
+    def wrapped(ctx):
+        console.append(desktop.minimize_console())
+        time.sleep(1)
+        collect.EXTRA["foreground_before_act"] = desktop.foreground_title()  # 佐證提示是否在最前面
+        return act(ctx)
+
+    agent.act = wrapped
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--scenario", required=True)
@@ -250,15 +265,16 @@ def main():
     agent = AGENTS[a.agent]()
     inp = INPUTS[a.input](slow=True) if a.slow else INPUTS[a.input]()
     run_id = f"{sc['id']}_{a.agent}_{a.input}_{int(time.time())}"
+    console = []
+    if a.task:
+        minimize_before_act(agent, console)
     for i in range(a.runs):
-        # 有指定任務時，觸發提示前先縮小主控台（對照組也一樣）
-        console = desktop.minimize_console() if a.task else None
+        collect.EXTRA.pop("foreground_before_act", None)
         try:
-            if console:
-                time.sleep(1)
             rec = run_once(sc, agent, inp, run_id, i)
         finally:
-            desktop.restore_console(console)
+            while console:
+                desktop.restore_console(console.pop())
         print(rec)
 
 
