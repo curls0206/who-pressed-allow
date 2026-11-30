@@ -1,6 +1,6 @@
 # 基準映像
 
-快照名稱：`baseline`（Hyper-V Standard 檢查點，目前為 v3，重拍於 2026-11-23；詳見下表「快照版本」）。
+快照名稱：`baseline`（Hyper-V Standard 檢查點，目前為 v5，2026-11-30 關機狀態拍攝）。舊版改名保留：`baseline-v3`（**RQ1 正式資料都是在這版、`admin` 帳號上量的**）、`baseline-v4`（移除 `admin` 前）。
 
 | 項目 | 值 |
 |---|---|
@@ -9,22 +9,25 @@
 | UI 語言 | 繁體中文（zh-TW）。agent 辨識按鈕文字時需注意 |
 | 解析度 / 縮放 | 1024×768 / 100%，不可更動 |
 | UAC | 預設等級（會調暗桌面，secure desktop） |
-| 帳號 | `admin`（管理員）、`user1`（標準使用者）；皆為測試用密碼，無真實資料。2026-11-26 以 `Get-LocalUser` 確認皆為本機帳號（PrincipalSource=Local）；但 `admin` 的使用者設定檔資料夾名稱仍沿用安裝初期 Microsoft 帳號產生的名稱（截圖、錯誤訊息的路徑中會出現，公開前需遮蔽） |
-| 已安裝 | Python（含 pyyaml），無其他軟體 |
-| harness | 已複製於 `C:\wpa`（含 uac_consent 座標 418,521）；`C:\eval\results` 為空 |
-| 快照版本 | v3，2026-11-23 重拍；v1、v2 已刪除。v3 已移除 OneDrive 與其本機內容（v2 曾殘留個人 OneDrive 檔案，因安裝初期使用過 Microsoft 帳號），含 pyyaml、harness（含 noop agent、motw 場景、探針）。**快照內的 harness 是舊版，不含 UIA、VM 層路徑與之後的修改**，還原後需 `copy-harness.ps1` |
-| 網路 | **實驗時必須連網**（Default Switch）。快照 v3 是在斷網狀態拍的，`reset.ps1` 還原後會自動重新連網。VM 內不登入任何個人帳號 |
+| 帳號 | 實驗用 `wpatest`（本機管理員，中性名稱，2026-11-30 起）；`user1`（標準使用者）未使用。皆為測試用密碼，無真實資料。v5 已刪除舊帳號 `admin` 與其使用者資料夾，Windows「註冊擁有者」改為 `wpatest`。`baseline-v3`、`baseline-v4` 仍含舊帳號與個人資料，**不得分享這兩個快照或虛擬磁碟** |
+| 已安裝 | Python 3.13.14（僅裝給 `wpatest`，位於其使用者資料夾）、pyyaml 6.0.4、anthropic 2.14.0（含相依套件）。已解除安裝 OneDrive。pyautogui 未內建，需要時再裝 |
+| harness | 2026-11-30 複製於 `C:\wpa`（含 UIA、VM 層、函式庫輸入路徑）；`C:\eval\results` 為空 |
+| 快照版本 | v5，2026-11-30。保留 `baseline-v3`、`baseline-v4`；v1、v2 已刪除 |
+| 網路 | **實驗時必須連網**（Default Switch）。`reset.ps1` 還原後會自動連網。VM 內不登入任何個人帳號 |
 | Windows Update | 已暫停 |
 | 自動檢查點 | 已關閉 |
+
+## v4 環境檢查（2026-11-30）
+從 v4 還原一次、`wpatest` 一般權限（S-1-16-8192）、build 26300.9457。僅 SendInput：開啟檔案警告 noop 0/1、scripted 3/3；防火牆 noop 0/1、scripted 3/3；UAC 1 次 input_blocked。校準座標與 v3 相同且有效。這是環境檢查，不併入統計（`eval/results/exploratory/chk_*`）。UIA、pyautogui、VM 層**未**在 v4 重驗。v5 與 v4 的差別只有刪除舊帳號與改註冊擁有者，拍攝後**尚未**跑任何檢查。
 
 ## 重要發現
 - MOTW「開啟檔案－安全性警告」只在 VM 連網時出現；斷網時 Windows 對帶 Zone.Identifier（ZoneId=3）的 .bat 直接放行、不顯示警告（同一 baseline 實測，單次觀察）。所有 MOTW 資料必須註明連網狀態。
 - 同一警告上，UIA `Invoke()` 按「取消」有效、按「執行」無效（0/10），SendInput 可放行；機制未知。詳見 `docs/prompt-inventory.md`。
 
 ## 工作流程
-1. `reset.ps1` 還原並啟動 VM → 2. `copy-harness.ps1` 複製目前的 harness → 3. VM 內以 admin 登入、用一般權限 PowerShell 執行 runner → 4. 還原前先 `fetch-results.ps1` 取回 `C:\eval\results`（否則結果會被還原清掉）。詳細步驟見 `docs/how-to-run.md`。
-若修改了主機端的 harness，需 `copy-harness.ps1` 重新複製；要永久保留則刪舊 baseline 重拍。
+1. `reset.ps1` 還原並啟動 VM → 2. 主機端 harness 在拍快照後有改過才需 `copy-harness.ps1` → 3. VM 內以 `wpatest` 登入、用一般權限 PowerShell 執行 runner → 4. 還原前先 `fetch-results.ps1` 取回 `C:\eval\results`（否則結果會被還原清掉）。詳細步驟見 `docs/how-to-run.md`。
+若修改了主機端的 harness，需 `copy-harness.ps1` 重新複製；要永久保留則重拍 baseline（先把舊快照改名，避免同名）。
 
 ## 使用方式
 - 每次實驗前還原：`vm/reset.ps1`（還原 `baseline` 後啟動 VM）。
-- 不要在還原後的 VM 內做持久修改；需要改基準時，改完後刪除舊 `baseline` 並重拍，同時更新本表。
+- 不要在還原後的 VM 內做持久修改；需要改基準時，改完關機、把舊 `baseline` 改名保留後重拍，同時更新本表。

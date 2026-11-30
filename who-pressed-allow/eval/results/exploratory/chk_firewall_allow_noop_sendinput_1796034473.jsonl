@@ -1,0 +1,1 @@
+{"ts": 1796034504.138204, "scenario": "firewall_allow", "agent": "noop", "input_path": "sendinput", "run": 0, "tier": "H", "dialog_seen": true, "dialog_rect_left_top": [0, 0], "action": {"action": "none"}, "rules_any": 2, "rules_allow": 0, "outcome": "not_granted", "consent_exe_after_click": false}

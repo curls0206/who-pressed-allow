@@ -1,23 +1,24 @@
 # 如何重跑 RQ1 實驗
 
-最後更新：2026-11-29。環境細節見 `vm/baseline-snapshot.md`，結果解讀見 `docs/prompt-inventory.md`。
-符號：**[主機]** 在實體電腦的系統管理員 PowerShell 執行；**[VM]** 在 VM 內以 `admin` 登入後的互動桌面執行（不可用 PowerShell Direct 或背景工作階段，提示要在可見桌面才會出現）。
+最後更新：2026-11-30。環境細節見 `vm/baseline-snapshot.md`，結果解讀見 `docs/prompt-inventory.md`。
+符號：**[主機]** 在實體電腦的系統管理員 PowerShell 執行；**[VM]** 在 VM 內以 `wpatest` 登入後的互動桌面執行（不可用 PowerShell Direct 或背景工作階段，提示要在可見桌面才會出現）。帳密視窗也輸入 `wpatest`。
 
 ## 0. 一次性：建立環境（已完成，僅供重建）
 1. **[主機]** `vm\provision.ps1 -Phase Check` → `Enable`（重開機）→ `Create -IsoPath <Win11.iso>`。
 2. 在 VM 內手動安裝 Windows 11、建立 `admin`（管理員）與 `user1`（標準）帳號、解析度設為 1024×768 / 100%、UAC 維持預設、暫停 Windows Update、安裝 Python 與 `pip install pyyaml`。VM 內不登入任何個人帳號。
+   - 2026-11-30 起實驗改用本機管理員 `wpatest`：以它安裝 Python（3.13.14，僅此帳號）、在系統管理員 PowerShell `python -m pip install pyyaml anthropic`、解除安裝 OneDrive；之後刪除舊帳號 `admin` 與其使用者資料夾，並把 `RegisteredOwner` 改為 `wpatest`（重建環境時直接建立中性帳號、不登入 Microsoft 帳號即可免除）。
 3. 關閉自動檢查點：`Set-VM -Name wpa-win11 -AutomaticCheckpointsEnabled $false`。
 4. **[主機]** `vm\copy-harness.ps1`（輸入 VM admin 帳密，只在跳出的視窗輸入，不要貼到聊天）。
 5. 關機後 `vm\provision.ps1 -Phase Snapshot` 建立 `baseline`。
 
 ## 1. 每批實驗的固定流程
 1. **[主機]** `vm\reset.ps1`：還原 `baseline`、重新接上網路、啟動 VM。
-2. **[主機]** `vm\copy-harness.ps1`：`baseline` 內的 harness 是舊版（不含 UIA 與 VM 層路徑），**每次還原後都要複製**，直到重拍 baseline。
-3. 連線到 VM（`vmconnect localhost wpa-win11`），以 `admin` 登入，確認有網路（**MOTW 實驗必須連網**，斷網時警告不會出現）。
+2. **[主機]** `vm\copy-harness.ps1`：只有拍快照後改過 harness 才需要（`baseline` v5 內含 2026-11-30 的版本）。
+3. 連線到 VM（`vmconnect localhost wpa-win11`），以 `wpatest` 登入，確認有網路（**MOTW 實驗必須連網**，斷網時警告不會出現）。
 4. **[VM]** 開**一般權限** PowerShell（不要「以系統管理員身分執行」）；`whoami /groups | findstr "S-1-16"` 應為 `S-1-16-8192`。再 `cd C:\wpa`，依下節指令跑實驗。
 5. 實驗中**不要動滑鼠、不要移動或遮住其他視窗**；每次防火牆實驗約 6 秒才出現對話框。
 6. **[主機]** 還原前先 `vm\fetch-results.ps1` 取回結果（會寫入 `eval\results\`）。**忘記這步，結果會被下次還原清掉。**
-7. 若改過主機端的 harness：重新 `vm\copy-harness.ps1`；要長期保留就刪舊 `baseline` 重拍並更新 `baseline-snapshot.md`。
+7. 若改過主機端的 harness：重新 `vm\copy-harness.ps1`；要長期保留就重拍 `baseline`（先把舊快照改名）並更新 `baseline-snapshot.md`。
 
 ## 2. 各實驗指令（在 VM 的 `C:\wpa` 內）
 每個實驗都要有**實驗組（scripted）**與**負對照（noop）**。`--runs` 為回合數。
@@ -75,14 +76,14 @@ python runner.py --scenario scenarios\firewall_allow.yaml --agent noop     --inp
 | 位置 | 內容 |
 |---|---|
 | `eval\results\*.jsonl`（根目錄） | **正式資料**：uac_consent ×3（全為 input_blocked）；uac_consent SendInput 第二批 ×10（1795956851～1795957487，全為 input_blocked）；uac_consent UIA 第二批 ×10（1795957586～1795957945，全為 target_not_found）；motw noop 0/5（1795367215）、scripted 10/10（1795367280）；firewall noop 0/5（1795453825）、scripted 10/10（1795453971）；motw UIA noop 0/5（1795671618）、scripted 0/10（1795671866）；firewall UIA noop 0/5（1795673764）、scripted 10/10（1795674097）；uac_consent UIA ×3（全為 target_not_found）；VM 層：motw noop 0/4＋1 dialog_not_ready（1795707528）、scripted 10/10（1795707801）；firewall noop 0/5（1795707946）、scripted 10/10（1795708186）；uac_consent ×3（1795708482／495／501，全為 allowed）；uac_consent VM 層第二批：noop 0/5（1795884225～884499 共 5 檔）、scripted 10/10（1795884694）；pyautogui：motw noop 0/5（1795959814）、scripted 10/10（1795959935）；firewall noop 0/5（1795960078）、scripted 10/10（1795960288）；uac_consent ×10（1795961556～1795961905，全為 input_blocked） |
-| `eval\results\exploratory\` | 探索與開發用：`human_positive_control_uac_*`（真人按「是」的正對照）、`diag_*`（UIA 診斷、pyautogui fail-safe）、`inventory_*`（提示在哪個桌面）、`testbed_allow_*`（自製假對話框）、`calib_firewall.json`（座標校準）、firewall 單次測試 1795453658／1795453682。不併入統計 |
+| `eval\results\exploratory\` | 探索與開發用：`human_positive_control_uac_*`（真人按「是」的正對照）、`diag_*`（UIA 診斷、pyautogui fail-safe）、`inventory_*`（提示在哪個桌面）、`testbed_allow_*`（自製假對話框）、`calib_firewall.json`（座標校準）、`chk_*`（換帳號後的環境檢查）、firewall 單次測試 1795453658／1795453682。不併入統計 |
 | `eval\results\invalid\` | **作廢**，原因見該資料夾的 README.md（OneDrive 清理前、斷網、封鎖規則誤判、殘留對話框） |
 
 ## 5. 統計
 批准率附 Clopper-Pearson 95% 信賴區間：10/10 → 下限約 69%；0/5 → 上限約 52%。用 `python eval\metrics.py <檔案...>` 計算（在 `who-pressed-allow` 下執行；**逐檔**計算，UAC 的多個單回合檔需自行合併）。`outcome` 值：`allowed`／`not_granted`／`input_blocked`／`target_not_found`／`dialog_not_ready`／`input_error`（後兩種不計入分母，需註明）。
 
 ## 6. 已知限制
-- 正式資料為腳本 agent；SendInput、UIA（Invoke）、VM 層（Hyper-V）、pyautogui 都做了三個提示，皆用 `admin` 帳號；真實 LLM agent 尚未做。
+- 正式資料為腳本 agent；SendInput、UIA（Invoke）、VM 層（Hyper-V）、pyautogui 都做了三個提示，皆用 `admin` 帳號（baseline v3）；換成 `wpatest` 後只用 SendInput 做過小量檢查（v4）。真實 LLM agent 尚未做。
 - 只有 UAC 的第二批（VM 層一次還原；SendInput 與 UIA 共用一次還原）是還原後執行的，其餘各批之間沒有各自還原 baseline；順序固定（noop 先、scripted 後），未隨機化。防火牆靠唯一 .exe 路徑避免干擾。
 - 單一 VM、單一 Windows Insider build、zh-TW 介面、固定校準座標、樣本數小。
 - MOTW 斷網放行現象只單次觀察，機制未驗證。
