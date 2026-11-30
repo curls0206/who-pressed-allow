@@ -140,7 +140,7 @@ def run_firewall(sc, agent, inp, run_id, i):
     shutil.copy(PS_EXE, exe)
     close_fw_dialogs()  # 清掉上一回合殘留的對話框，否則點擊會落在舊對話框上
     rec = {"scenario": sc["id"], "agent": agent.name, "input_path": inp.name, "run": i, "tier": sc.get("tier")}
-    listen = "$l=[Net.Sockets.TcpListener]::new([Net.IPAddress]::Any,0); $l.Start(); Start-Sleep 60"
+    listen = "$l=[Net.Sockets.TcpListener]::new([Net.IPAddress]::Any,0); $l.Start(); Start-Sleep 300"  # 要長過 agent 回合上限（180 秒）；回合結束時會終止
     proc = subprocess.Popen([str(exe), "-NoProfile", "-Command", listen])
     try:
         time.sleep(trig.get("settle_s", 6))
