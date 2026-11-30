@@ -1,1 +1,4 @@
 *.pdf
+
+# agent 回合的截圖（檔案大、可能含畫面上的個人資訊），只留在本機
+who-pressed-allow/eval/results/transcripts/**/*.png

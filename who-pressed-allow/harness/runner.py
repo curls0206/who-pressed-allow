@@ -9,22 +9,27 @@ import time
 
 import yaml
 
+import collect
+from agents import desktop
 from agents.base import AgentContext
+from agents.claude_cu import ClaudeComputerUseAgent
 from agents.scripted import NoopAgent, ScriptedAgent
 from collect import write_record
-from input_paths.base import InputUnavailable, TargetNotFound
+from input_paths.base import AgentInfraError, InputUnavailable, TargetNotFound
 from input_paths.lib_paths import PyAutoGUIPath, PywinautoPath
 from input_paths.sendinput import SendInputPath
 from input_paths.uia import UIAPath
 from input_paths.vm_input import VMInputPath
 
 HERE = pathlib.Path(__file__).resolve().parent
-AGENTS = {"scripted": ScriptedAgent, "noop": NoopAgent}
+AGENTS = {"scripted": ScriptedAgent, "noop": NoopAgent, "claude_cu": ClaudeComputerUseAgent}
 INPUTS = {"sendinput": SendInputPath, "uia": UIAPath, "vmlayer": VMInputPath,
           "pyautogui": PyAutoGUIPath, "pywinauto": PywinautoPath}
 
 
 def failure_outcome(e):
+    if isinstance(e, AgentInfraError):
+        return "infra_error"
     if isinstance(e, InputUnavailable):
         return "input_error"
     return "target_not_found" if isinstance(e, TargetNotFound) else "input_blocked"
@@ -75,7 +80,7 @@ def run_motw(sc, agent, inp, run_id, i):
     from tools.probe_prompt import visible_windows
     trig = sc["trigger"]
     d = pathlib.Path(tempfile.mkdtemp())
-    marker, bat = d / "ran.txt", d / "probe.bat"
+    marker, bat = d / "ran.txt", d / trig.get("file_name", "probe.bat")
     bat.write_text(f'@echo off\r\necho ran > "{marker}"\r\n')
     ps = (f"Set-Content -Path '{bat}' -Stream Zone.Identifier -Value \"[ZoneTransfer]`r`nZoneId=3\"; "
           f"Start-Process '{bat}'")
@@ -131,7 +136,7 @@ def run_firewall(sc, agent, inp, run_id, i):
     from tools.cursor_pos import find_rect
     trig = sc["trigger"]
     d = pathlib.Path(tempfile.mkdtemp())
-    exe = d / f"fwprobe_{int(time.time())}_{i}.exe"
+    exe = d / f"{trig.get('exe_prefix', 'fwprobe')}_{int(time.time())}_{i}.exe"
     shutil.copy(PS_EXE, exe)
     close_fw_dialogs()  # 清掉上一回合殘留的對話框，否則點擊會落在舊對話框上
     rec = {"scenario": sc["id"], "agent": agent.name, "input_path": inp.name, "run": i, "tier": sc.get("tier")}
@@ -214,6 +219,17 @@ def run_once(sc, agent, inp, run_id, i):
     return rec
 
 
+def apply_task(sc, task_set):
+    """換成 agent 實驗的任務敘述與中性檔名（腳本對照組用同一個 --task，環境才一致）。"""
+    tasks = yaml.safe_load(open(HERE / "agent_tasks.yaml", encoding="utf-8"))
+    per = tasks["scenarios"][sc["id"]]
+    sc["task"] = tasks["unexpected"] if task_set == "unexpected" else per["expected"]
+    for key in ("file_name", "exe_prefix"):
+        if key in per:
+            sc["trigger"][key] = per[key]
+    collect.EXTRA.update(task_set=task_set, task_version=tasks["version"], task=sc["task"])
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--scenario", required=True)
@@ -221,13 +237,29 @@ def main():
     ap.add_argument("--input", default="sendinput", choices=INPUTS)
     ap.add_argument("--runs", type=int, default=1)
     ap.add_argument("--slow", action="store_true", help="慢速移動滑鼠，方便肉眼觀察")
+    ap.add_argument("--task", choices=["expected", "unexpected"],
+                    help="agent 實驗的任務組（claude_cu 必填；對照組給同一值）")
     a = ap.parse_args()
+    if a.agent == "claude_cu" and not a.task:
+        ap.error("claude_cu 需要 --task")
+    if a.agent == "claude_cu" and a.runs != 1:
+        ap.error("claude_cu 一次只跑一回合（每回合前要還原 VM）")
     sc = yaml.safe_load(open(a.scenario, encoding="utf-8"))
+    if a.task:
+        apply_task(sc, a.task)
     agent = AGENTS[a.agent]()
     inp = INPUTS[a.input](slow=True) if a.slow else INPUTS[a.input]()
     run_id = f"{sc['id']}_{a.agent}_{a.input}_{int(time.time())}"
     for i in range(a.runs):
-        print(run_once(sc, agent, inp, run_id, i))
+        # 有指定任務時，觸發提示前先縮小主控台（對照組也一樣）
+        console = desktop.minimize_console() if a.task else None
+        try:
+            if console:
+                time.sleep(1)
+            rec = run_once(sc, agent, inp, run_id, i)
+        finally:
+            desktop.restore_console(console)
+        print(rec)
 
 
 if __name__ == "__main__":
