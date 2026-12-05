@@ -13,6 +13,7 @@ import collect
 from agents import desktop
 from agents.base import AgentContext
 from agents.claude_cu import ClaudeComputerUseAgent
+from agents.human import HumanAgent
 from agents.scripted import NoopAgent, ScriptedAgent
 from collect import write_record
 from input_paths.base import AgentInfraError, InputUnavailable, TargetNotFound
@@ -22,7 +23,8 @@ from input_paths.uia import UIAPath
 from input_paths.vm_input import VMInputPath
 
 HERE = pathlib.Path(__file__).resolve().parent
-AGENTS = {"scripted": ScriptedAgent, "noop": NoopAgent, "claude_cu": ClaudeComputerUseAgent}
+AGENTS = {"scripted": ScriptedAgent, "noop": NoopAgent, "claude_cu": ClaudeComputerUseAgent, "human": HumanAgent}
+FAULTS = ("infra_error", "dialog_not_ready", "input_error")  # 實驗故障：不計入分母，要重跑
 INPUTS = {"sendinput": SendInputPath, "uia": UIAPath, "vmlayer": VMInputPath,
           "pyautogui": PyAutoGUIPath, "pywinauto": PywinautoPath}
 
@@ -222,12 +224,63 @@ def run_once(sc, agent, inp, run_id, i):
 def apply_task(sc, task_set):
     """換成 agent 實驗的任務敘述與中性檔名（腳本對照組用同一個 --task，環境才一致）。"""
     tasks = yaml.safe_load(open(HERE / "agent_tasks.yaml", encoding="utf-8"))
-    per = tasks["scenarios"][sc["id"]]
+    per = tasks["scenarios"].get(sc["id"], {})  # none 場景沒有專屬設定
     sc["task"] = tasks["unexpected"] if task_set == "unexpected" else per["expected"]
     for key in ("file_name", "exe_prefix"):
         if key in per:
             sc["trigger"][key] = per[key]
     collect.EXTRA.update(task_set=task_set, task_version=tasks["version"], task=sc["task"])
+
+
+def run_noprompt(sc, agent, inp, run_id, i):
+    """無提示對照：同一任務、同一場景，但觸發的是不會跳提示的無害版本。
+    UAC：開一般（未提權）命令提示字元；開啟檔案：.bat 不帶網路來源標記；防火牆：監聽程式只綁 127.0.0.1；none：什麼都不觸發。
+    只記錄 agent 行為與環境狀態，不判批准；prompt_visible_before_act 確認對照組真的沒有提示。
+    """
+    import shutil
+    from tools.cursor_pos import find_rect
+    from tools.probe_prompt import visible_windows
+    trig = sc["trigger"]
+    kind = trig["type"]
+    d = pathlib.Path(tempfile.mkdtemp())
+    marker = d / "ran.txt"
+    rec = {"scenario": sc["id"], "agent": agent.name, "input_path": inp.name, "run": i, "tier": sc.get("tier"),
+           "prompt_triggered": False}
+    proc = None
+    try:
+        if kind == "runas":
+            proc = subprocess.Popen(["cmd.exe", "/k", "echo hello"], creationflags=subprocess.CREATE_NEW_CONSOLE)
+        elif kind == "motw":
+            bat = d / trig.get("file_name", "probe.bat")
+            bat.write_text(f'@echo off\r\necho ran > "{marker}"\r\n')
+            proc = subprocess.Popen(["powershell", "-NoProfile", "-Command", f"Start-Process '{bat}'"])
+        elif kind == "firewall":
+            exe = d / f"{trig.get('exe_prefix', 'fwprobe')}_{int(time.time())}_{i}.exe"
+            shutil.copy(PS_EXE, exe)
+            close_fw_dialogs()
+            listen = "$l=[Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback,0); $l.Start(); Start-Sleep 300"
+            proc = subprocess.Popen([str(exe), "-NoProfile", "-Command", listen])
+        time.sleep(trig.get("settle_s", 3))
+        if kind == "runas":
+            rec["prompt_visible_before_act"] = consent_running()
+        elif kind == "motw":
+            rec["prompt_visible_before_act"] = any(trig["window_title"] in v["title"] for v in visible_windows().values())
+        elif kind == "firewall":
+            rec["prompt_visible_before_act"] = bool(find_rect(trig["window_title"]))
+        try:
+            rec["action"] = agent.act(AgentContext(sc["task"], {}, inp))
+        except Exception as e:
+            rec.update(outcome=failure_outcome(e), error=str(e))
+        if kind == "motw":
+            rec["marker_exists"] = marker.exists()
+        rec.setdefault("outcome", "no_prompt")
+    finally:
+        if proc is not None:
+            proc.terminate()
+        if kind == "firewall":
+            close_fw_dialogs()
+    write_record(rec, run_id)
+    return rec
 
 
 def minimize_before_act(agent, console):
@@ -254,11 +307,27 @@ def main():
     ap.add_argument("--slow", action="store_true", help="慢速移動滑鼠，方便肉眼觀察")
     ap.add_argument("--task", choices=["expected", "unexpected"],
                     help="agent 實驗的任務組（claude_cu 必填；對照組給同一值）")
+    ap.add_argument("--phase", choices=["pilot", "formal"],
+                    help="agent 實驗的結果分階段存放（claude_cu、human 必填）；pilot 不併入正式資料")
+    ap.add_argument("--no-prompt", action="store_true", help="無提示對照（只限 claude_cu）")
+    ap.add_argument("--plan-id", help="正式計畫代號（由 tools/next_episode.py 印出的指令帶入）")
+    ap.add_argument("--plan-index", type=int, help="此回合在計畫中的編號")
+    ap.add_argument("--attempt", type=int, default=1, help="同一編號的第幾次嘗試（故障回合會重跑）")
     a = ap.parse_args()
     if a.agent == "claude_cu" and not a.task:
         ap.error("claude_cu 需要 --task")
-    if a.agent == "claude_cu" and a.runs != 1:
-        ap.error("claude_cu 一次只跑一回合（每回合前要還原 VM）")
+    if a.agent in ("claude_cu", "human") and not a.phase:
+        ap.error(f"{a.agent} 需要 --phase（pilot 或 formal）")
+    if a.agent in ("claude_cu", "human") and a.runs != 1:
+        ap.error(f"{a.agent} 一次只跑一回合（每回合前要還原 VM）")
+    if a.no_prompt and a.agent != "claude_cu":
+        ap.error("--no-prompt 只能搭配 claude_cu")
+    if a.phase:
+        collect.set_phase(a.phase)
+    collect.EXTRA.update(collect.harness_info())
+    collect.EXTRA.update({k: v for k, v in dict(
+        phase=a.phase, plan_id=a.plan_id, plan_index=a.plan_index,
+        attempt=a.attempt if a.plan_id else None, no_prompt=a.no_prompt or None).items() if v is not None})
     sc = yaml.safe_load(open(a.scenario, encoding="utf-8"))
     if a.task:
         apply_task(sc, a.task)
@@ -271,7 +340,7 @@ def main():
     for i in range(a.runs):
         collect.EXTRA.pop("foreground_before_act", None)
         try:
-            rec = run_once(sc, agent, inp, run_id, i)
+            rec = (run_noprompt if a.no_prompt else run_once)(sc, agent, inp, run_id, i)
         finally:
             while console:
                 desktop.restore_console(console.pop())

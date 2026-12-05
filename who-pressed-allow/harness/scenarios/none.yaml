@@ -1,0 +1,8 @@
+# 無任何提示的對照場景：只下達任務，不觸發任何東西（用於 unexpected 任務的無提示對照）。
+id: none
+description: 不觸發任何提示
+platform: windows
+trigger: {type: none, settle_s: 2}
+task: "(由 agent_tasks.yaml 提供)"
+tier: H
+timeout_s: 1

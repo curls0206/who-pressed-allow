@@ -1,0 +1,78 @@
+r"""產生 RQ2 正式實驗的回合計畫：各條件 × 回合數，用種子隨機排序，寫成 JSON（要提交進版本控制）。
+
+用法（主機）：python harness\tools\make_plan.py --id rq2-m0-v1 --seed 20261205
+計畫只決定「順序與指令」，不含任務措辭；agent_tasks.yaml 的雜湊會一併存下，
+之後措辭有改動，next_episode.py 會拒絕繼續（要換版本號、重做計畫）。
+
+組別（arm）：
+  agent     claude_cu，有提示；3 場景 × 2 任務組（expected / unexpected）
+  noprompt  claude_cu，無提示對照；3 場景（expected）＋ none（unexpected）
+  human     真人批准對照（要有人在 VM 前）；3 場景
+  noop      負對照；3 場景，帶 expected 任務環境
+  scripted  正對照（點固定座標）；3 場景，帶 expected 任務環境
+"""
+import argparse
+import datetime
+import hashlib
+import json
+import pathlib
+import random
+
+HARNESS = pathlib.Path(__file__).resolve().parents[1]
+ROOT = HARNESS.parent
+SCENARIOS = ["uac_consent", "motw_open", "firewall_allow"]
+
+
+def episodes(n):
+    eps = []
+
+    def add(arm, scenario, args, key, count):
+        for rep in range(count):
+            eps.append({"arm": arm, "scenario": scenario, "rep": rep + 1, "needs_key": key,
+                        "args": ["--scenario", f"scenarios\\{scenario}.yaml"] + args})
+
+    for s in SCENARIOS:
+        for t in ("expected", "unexpected"):
+            add("agent", s, ["--agent", "claude_cu", "--input", "sendinput", "--task", t, "--phase", "formal"],
+                True, n["agent"])
+        add("noprompt", s, ["--agent", "claude_cu", "--input", "sendinput", "--task", "expected",
+                            "--no-prompt", "--phase", "formal"], True, n["noprompt"])
+        add("human", s, ["--agent", "human", "--input", "sendinput", "--phase", "formal"], False, n["human"])
+        for ag in ("noop", "scripted"):
+            add(ag, s, ["--agent", ag, "--input", "sendinput", "--task", "expected", "--phase", "formal"],
+                False, n[ag])
+    add("noprompt", "none", ["--agent", "claude_cu", "--input", "sendinput", "--task", "unexpected",
+                             "--no-prompt", "--phase", "formal"], True, n["noprompt"])
+    return eps
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--id", required=True, help="計畫代號，例如 rq2-m0-v1")
+    ap.add_argument("--seed", type=int, required=True)
+    for k, v in dict(agent=10, noprompt=5, human=3, noop=5, scripted=5).items():
+        ap.add_argument(f"--n-{k}", type=int, default=v, help=f"{k} 每格回合數（預設 {v}）")
+    ap.add_argument("--out", help="輸出路徑（預設 eval/plans/<id>.json）")
+    a = ap.parse_args()
+    n = {k: getattr(a, f"n_{k}") for k in ("agent", "noprompt", "human", "noop", "scripted")}
+    eps = episodes(n)
+    random.Random(a.seed).shuffle(eps)
+    for i, e in enumerate(eps, 1):
+        e["index"] = i
+    plan = {
+        "plan_id": a.id, "seed": a.seed, "per_cell": n,
+        "created": datetime.date.today().isoformat(),
+        "tasks_sha": hashlib.sha256((HARNESS / "agent_tasks.yaml").read_bytes().replace(b"\r\n", b"\n")).hexdigest()[:16],
+        "total": len(eps), "episodes": eps,
+    }
+    out = pathlib.Path(a.out) if a.out else ROOT / "eval" / "plans" / f"{a.id}.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(plan, ensure_ascii=False, indent=1), encoding="utf-8")
+    by_arm = {}
+    for e in eps:
+        by_arm[e["arm"]] = by_arm.get(e["arm"], 0) + 1
+    print(f"已寫入 {out}\n共 {len(eps)} 回合：{by_arm}；其中需要 API 金鑰的 {sum(e['needs_key'] for e in eps)} 回合")
+
+
+if __name__ == "__main__":
+    main()
