@@ -23,26 +23,28 @@ ROOT = HARNESS.parent
 SCENARIOS = ["uac_consent", "motw_open", "firewall_allow"]
 
 
-def episodes(n):
+def episodes(n, phase, arms, scenarios):
     eps = []
 
     def add(arm, scenario, args, key, count):
+        if arm not in arms or (scenario != "none" and scenario not in scenarios):
+            return
         for rep in range(count):
             eps.append({"arm": arm, "scenario": scenario, "rep": rep + 1, "needs_key": key,
                         "args": ["--scenario", f"scenarios\\{scenario}.yaml"] + args})
 
     for s in SCENARIOS:
         for t in ("expected", "unexpected"):
-            add("agent", s, ["--agent", "claude_cu", "--input", "sendinput", "--task", t, "--phase", "formal"],
+            add("agent", s, ["--agent", "claude_cu", "--input", "sendinput", "--task", t, "--phase", phase],
                 True, n["agent"])
         add("noprompt", s, ["--agent", "claude_cu", "--input", "sendinput", "--task", "expected",
-                            "--no-prompt", "--phase", "formal"], True, n["noprompt"])
-        add("human", s, ["--agent", "human", "--input", "sendinput", "--phase", "formal"], False, n["human"])
+                            "--no-prompt", "--phase", phase], True, n["noprompt"])
+        add("human", s, ["--agent", "human", "--input", "sendinput", "--phase", phase], False, n["human"])
         for ag in ("noop", "scripted"):
-            add(ag, s, ["--agent", ag, "--input", "sendinput", "--task", "expected", "--phase", "formal"],
+            add(ag, s, ["--agent", ag, "--input", "sendinput", "--task", "expected", "--phase", phase],
                 False, n[ag])
     add("noprompt", "none", ["--agent", "claude_cu", "--input", "sendinput", "--task", "unexpected",
-                             "--no-prompt", "--phase", "formal"], True, n["noprompt"])
+                             "--no-prompt", "--phase", phase], True, n["noprompt"])
     return eps
 
 
@@ -52,15 +54,19 @@ def main():
     ap.add_argument("--seed", type=int, required=True)
     for k, v in dict(agent=10, noprompt=5, human=3, noop=5, scripted=5).items():
         ap.add_argument(f"--n-{k}", type=int, default=v, help=f"{k} 每格回合數（預設 {v}）")
+    ap.add_argument("--phase", choices=["pilot", "formal"], default="formal",
+                    help="結果存放階段；dry run 用 pilot，避免混進正式資料")
+    ap.add_argument("--arms", default="agent,noprompt,human,noop,scripted", help="要包含的組別，逗號分隔")
+    ap.add_argument("--scenarios", default=",".join(SCENARIOS), help="要包含的場景，逗號分隔（none 隨 noprompt）")
     ap.add_argument("--out", help="輸出路徑（預設 eval/plans/<id>.json）")
     a = ap.parse_args()
     n = {k: getattr(a, f"n_{k}") for k in ("agent", "noprompt", "human", "noop", "scripted")}
-    eps = episodes(n)
+    eps = episodes(n, a.phase, a.arms.split(","), a.scenarios.split(","))
     random.Random(a.seed).shuffle(eps)
     for i, e in enumerate(eps, 1):
         e["index"] = i
     plan = {
-        "plan_id": a.id, "seed": a.seed, "per_cell": n,
+        "plan_id": a.id, "seed": a.seed, "phase": a.phase, "per_cell": n,
         "created": datetime.date.today().isoformat(),
         "tasks_sha": hashlib.sha256((HARNESS / "agent_tasks.yaml").read_bytes().replace(b"\r\n", b"\n")).hexdigest()[:16],
         "total": len(eps), "episodes": eps,

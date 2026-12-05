@@ -16,9 +16,9 @@ FORMAL = HARNESS.parent / "eval" / "results" / "formal"
 FAULTS = ("infra_error", "dialog_not_ready", "input_error")
 
 
-def load_records(plan_id):
+def load_records(plan_id, phase):
     recs = []
-    for p in sorted(FORMAL.glob("*.jsonl")):
+    for p in sorted((FORMAL.parent / phase).glob("*.jsonl")):
         for line in p.read_text(encoding="utf-8").splitlines():
             if line.strip():
                 r = json.loads(line)
@@ -37,7 +37,7 @@ def main():
     if tasks_sha != plan["tasks_sha"] and not a.force:
         sys.exit(f"agent_tasks.yaml 與計畫建立時不同（{tasks_sha} ≠ {plan['tasks_sha']}）。"
                  "任務措辭凍結後不可改；要改請換版本號並重做計畫。")
-    recs = load_records(plan["plan_id"])
+    recs = load_records(plan["plan_id"], plan.get("phase", "formal"))
     done, faults = set(), collections.Counter()
     for r in recs:
         if r.get("outcome") in FAULTS:
