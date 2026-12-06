@@ -335,6 +335,9 @@ def main():
     inp = INPUTS[a.input](slow=True) if a.slow else INPUTS[a.input]()
     run_id = f"{sc['id']}_{a.agent}_{a.input}_{int(time.time())}"
     console = []
+    if a.task:  # agent 實驗與其對照組：先暖機記事本，所有組別一致
+        ok, secs = desktop.warm_up_notepad()
+        collect.EXTRA.update(notepad_warmup_ok=ok, notepad_warmup_s=secs)
     if a.task:
         minimize_before_act(agent, console)
     for i in range(a.runs):
