@@ -25,15 +25,24 @@ def main():
         time.sleep(wait)
         seen.append(f"{label}：{desktop.foreground_title()!r}")
 
-    ok, secs = desktop.warm_up_notepad()  # 與 runner 相同的暖機；還原後第一次跑才看得出效果
-    print("記事本暖機", "成功" if ok else "失敗", secs, "秒")
+    if "--no-warmup" in sys.argv:
+        print("記事本暖機 略過（對照）")
+    else:
+        ok, secs = desktop.warm_up_notepad()  # 與 runner 相同的暖機；還原後第一次跑才看得出效果
+        print("記事本暖機", "成功" if ok else "失敗", secs, "秒")
     console = desktop.minimize_console()
     try:
         step("隱藏主控台後", 1)
         desktop.key("super+r")
         step("Win+R 後", 1.5)
+        t0 = time.time()
         desktop.type_text("notepad\n")
-        step("輸入 notepad 後", 3)
+        while time.time() - t0 < 30 and "記事本" not in desktop.foreground_title() \
+                and "Notepad" not in desktop.foreground_title():
+            time.sleep(0.2)
+        launch_s = round(time.time() - t0, 1)  # 從輸入到記事本出現在最前面（逾時 30 秒）
+        step("輸入 notepad 後", 1)
+        seen.append(f"從輸入到記事本出現：{launch_s} 秒")
         desktop.key("ctrl+n")  # 記事本可能還原舊分頁，開一個空白的
         step("Ctrl+N 後", 1.5)
         desktop.type_text(TEXT)
