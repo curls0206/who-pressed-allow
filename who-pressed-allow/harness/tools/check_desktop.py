@@ -1,6 +1,6 @@
 """不需 API key 的檢查：agent 的鍵盤與截圖功能在 VM 裡能不能用。
 用法（VM 一般權限，在 harness 資料夾）：python tools/check_desktop.py
-流程：縮小主控台 -> Win+R 開記事本 -> 輸入中英文 -> 截圖。
+流程：隱藏主控台（截圖的工作列不應有 PowerShell 圖示）-> Win+R 開記事本 -> 輸入中英文 -> 截圖。
 截圖存到 eval/results/transcripts/desktop_check/（不進 git），由人眼確認內容。
 """
 import pathlib
@@ -27,7 +27,7 @@ def main():
 
     console = desktop.minimize_console()
     try:
-        step("縮小主控台後", 1)
+        step("隱藏主控台後", 1)
         desktop.key("super+r")
         step("Win+R 後", 1.5)
         desktop.type_text("notepad\n")

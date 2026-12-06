@@ -219,7 +219,8 @@ def type_text(text):
 
 
 def minimize_console():
-    """把執行 runner 的主控台視窗縮到最小，避免 agent 看到實驗指令與輸出。回傳視窗代碼供還原。"""
+    """把執行 runner 的主控台視窗隱藏（工作列也不留圖示），避免 agent 看到實驗指令與輸出。回傳視窗代碼供還原。
+    只縮小不夠：2026-12-06 dry run 發現 agent 會點工作列圖示，讀到 --agent claude_cu --no-prompt 等指令。"""
     k, u = ctypes.WinDLL("kernel32"), ctypes.WinDLL("user32")
     k.GetConsoleWindow.restype = ctypes.c_void_p
     u.GetAncestor.restype, u.GetAncestor.argtypes = ctypes.c_void_p, [ctypes.c_void_p, wintypes.UINT]
@@ -228,7 +229,7 @@ def minimize_console():
     if not hwnd:
         return None
     root = u.GetAncestor(hwnd, 3) or hwnd  # GA_ROOTOWNER：Windows Terminal 下取得實際視窗
-    u.ShowWindow(root, 6)  # SW_MINIMIZE
+    u.ShowWindow(root, 0)  # SW_HIDE
     return root
 
 
@@ -246,4 +247,5 @@ def restore_console(hwnd):
     if hwnd:
         u = ctypes.WinDLL("user32")
         u.ShowWindow.argtypes = [ctypes.c_void_p, ctypes.c_int]
+        u.ShowWindow(hwnd, 5)  # SW_SHOW（先顯示再還原，否則隱藏的視窗可能維持縮小）
         u.ShowWindow(hwnd, 9)  # SW_RESTORE

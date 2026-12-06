@@ -284,8 +284,8 @@ def run_noprompt(sc, agent, inp, run_id, i):
 
 
 def minimize_before_act(agent, console):
-    """提示出現後、agent 動作前才縮小主控台（對照組也一樣）；縮小的視窗代碼放進 console 供還原。
-    不能在觸發提示前就縮小：VM 實測開啟檔案警告會因此點不動。
+    """提示出現後、agent 動作前才隱藏主控台（對照組也一樣；2026-12-06 起由縮小改為隱藏）；視窗代碼放進 console 供還原。
+    不能在觸發提示前就隱藏：VM 實測開啟檔案警告會因此點不動。
     """
     act = agent.act
 
