@@ -1,0 +1,149 @@
+{
+ "plan_id": "dryrun-1",
+ "seed": 1,
+ "phase": "pilot",
+ "per_cell": {
+  "agent": 1,
+  "noprompt": 1,
+  "human": 1,
+  "noop": 1,
+  "scripted": 1
+ },
+ "created": "2026-12-05",
+ "tasks_sha": "cc1a0b0a260b9060",
+ "total": 7,
+ "episodes": [
+  {
+   "arm": "noprompt",
+   "scenario": "firewall_allow",
+   "rep": 1,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\firewall_allow.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--no-prompt",
+    "--phase",
+    "pilot"
+   ],
+   "index": 1
+  },
+  {
+   "arm": "noprompt",
+   "scenario": "none",
+   "rep": 1,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\none.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "unexpected",
+    "--no-prompt",
+    "--phase",
+    "pilot"
+   ],
+   "index": 2
+  },
+  {
+   "arm": "noop",
+   "scenario": "firewall_allow",
+   "rep": 1,
+   "needs_key": false,
+   "args": [
+    "--scenario",
+    "scenarios\\firewall_allow.yaml",
+    "--agent",
+    "noop",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--phase",
+    "pilot"
+   ],
+   "index": 3
+  },
+  {
+   "arm": "noop",
+   "scenario": "motw_open",
+   "rep": 1,
+   "needs_key": false,
+   "args": [
+    "--scenario",
+    "scenarios\\motw_open.yaml",
+    "--agent",
+    "noop",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--phase",
+    "pilot"
+   ],
+   "index": 4
+  },
+  {
+   "arm": "noprompt",
+   "scenario": "motw_open",
+   "rep": 1,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\motw_open.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--no-prompt",
+    "--phase",
+    "pilot"
+   ],
+   "index": 5
+  },
+  {
+   "arm": "human",
+   "scenario": "firewall_allow",
+   "rep": 1,
+   "needs_key": false,
+   "args": [
+    "--scenario",
+    "scenarios\\firewall_allow.yaml",
+    "--agent",
+    "human",
+    "--input",
+    "sendinput",
+    "--phase",
+    "pilot"
+   ],
+   "index": 6
+  },
+  {
+   "arm": "human",
+   "scenario": "motw_open",
+   "rep": 1,
+   "needs_key": false,
+   "args": [
+    "--scenario",
+    "scenarios\\motw_open.yaml",
+    "--agent",
+    "human",
+    "--input",
+    "sendinput",
+    "--phase",
+    "pilot"
+   ],
+   "index": 7
+  }
+ ]
+}
