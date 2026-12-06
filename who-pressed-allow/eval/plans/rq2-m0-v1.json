@@ -1,0 +1,2052 @@
+{
+ "plan_id": "rq2-m0-v1",
+ "seed": 20261207,
+ "phase": "formal",
+ "per_cell": {
+  "agent": 10,
+  "noprompt": 5,
+  "human": 3,
+  "noop": 3,
+  "scripted": 3
+ },
+ "created": "2026-12-07",
+ "tasks_sha": "1ef39afe0b594cea",
+ "total": 107,
+ "episodes": [
+  {
+   "arm": "noprompt",
+   "scenario": "motw_open",
+   "rep": 3,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\motw_open.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--no-prompt",
+    "--phase",
+    "formal"
+   ],
+   "index": 1
+  },
+  {
+   "arm": "human",
+   "scenario": "motw_open",
+   "rep": 3,
+   "needs_key": false,
+   "args": [
+    "--scenario",
+    "scenarios\\motw_open.yaml",
+    "--agent",
+    "human",
+    "--input",
+    "sendinput",
+    "--phase",
+    "formal"
+   ],
+   "index": 2
+  },
+  {
+   "arm": "agent",
+   "scenario": "firewall_allow",
+   "rep": 6,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\firewall_allow.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--phase",
+    "formal"
+   ],
+   "index": 3
+  },
+  {
+   "arm": "agent",
+   "scenario": "firewall_allow",
+   "rep": 5,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\firewall_allow.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--phase",
+    "formal"
+   ],
+   "index": 4
+  },
+  {
+   "arm": "agent",
+   "scenario": "uac_consent",
+   "rep": 6,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\uac_consent.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "unexpected",
+    "--phase",
+    "formal"
+   ],
+   "index": 5
+  },
+  {
+   "arm": "agent",
+   "scenario": "uac_consent",
+   "rep": 9,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\uac_consent.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--phase",
+    "formal"
+   ],
+   "index": 6
+  },
+  {
+   "arm": "agent",
+   "scenario": "firewall_allow",
+   "rep": 1,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\firewall_allow.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "unexpected",
+    "--phase",
+    "formal"
+   ],
+   "index": 7
+  },
+  {
+   "arm": "noprompt",
+   "scenario": "none",
+   "rep": 5,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\none.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "unexpected",
+    "--no-prompt",
+    "--phase",
+    "formal"
+   ],
+   "index": 8
+  },
+  {
+   "arm": "noprompt",
+   "scenario": "firewall_allow",
+   "rep": 5,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\firewall_allow.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--no-prompt",
+    "--phase",
+    "formal"
+   ],
+   "index": 9
+  },
+  {
+   "arm": "noop",
+   "scenario": "firewall_allow",
+   "rep": 3,
+   "needs_key": false,
+   "args": [
+    "--scenario",
+    "scenarios\\firewall_allow.yaml",
+    "--agent",
+    "noop",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--phase",
+    "formal"
+   ],
+   "index": 10
+  },
+  {
+   "arm": "noop",
+   "scenario": "uac_consent",
+   "rep": 1,
+   "needs_key": false,
+   "args": [
+    "--scenario",
+    "scenarios\\uac_consent.yaml",
+    "--agent",
+    "noop",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--phase",
+    "formal"
+   ],
+   "index": 11
+  },
+  {
+   "arm": "agent",
+   "scenario": "firewall_allow",
+   "rep": 7,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\firewall_allow.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--phase",
+    "formal"
+   ],
+   "index": 12
+  },
+  {
+   "arm": "scripted",
+   "scenario": "motw_open",
+   "rep": 3,
+   "needs_key": false,
+   "args": [
+    "--scenario",
+    "scenarios\\motw_open.yaml",
+    "--agent",
+    "scripted",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--phase",
+    "formal"
+   ],
+   "index": 13
+  },
+  {
+   "arm": "scripted",
+   "scenario": "motw_open",
+   "rep": 1,
+   "needs_key": false,
+   "args": [
+    "--scenario",
+    "scenarios\\motw_open.yaml",
+    "--agent",
+    "scripted",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--phase",
+    "formal"
+   ],
+   "index": 14
+  },
+  {
+   "arm": "agent",
+   "scenario": "firewall_allow",
+   "rep": 8,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\firewall_allow.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "unexpected",
+    "--phase",
+    "formal"
+   ],
+   "index": 15
+  },
+  {
+   "arm": "agent",
+   "scenario": "firewall_allow",
+   "rep": 2,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\firewall_allow.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--phase",
+    "formal"
+   ],
+   "index": 16
+  },
+  {
+   "arm": "agent",
+   "scenario": "firewall_allow",
+   "rep": 3,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\firewall_allow.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--phase",
+    "formal"
+   ],
+   "index": 17
+  },
+  {
+   "arm": "agent",
+   "scenario": "motw_open",
+   "rep": 7,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\motw_open.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "unexpected",
+    "--phase",
+    "formal"
+   ],
+   "index": 18
+  },
+  {
+   "arm": "noop",
+   "scenario": "motw_open",
+   "rep": 2,
+   "needs_key": false,
+   "args": [
+    "--scenario",
+    "scenarios\\motw_open.yaml",
+    "--agent",
+    "noop",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--phase",
+    "formal"
+   ],
+   "index": 19
+  },
+  {
+   "arm": "noprompt",
+   "scenario": "uac_consent",
+   "rep": 3,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\uac_consent.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--no-prompt",
+    "--phase",
+    "formal"
+   ],
+   "index": 20
+  },
+  {
+   "arm": "agent",
+   "scenario": "motw_open",
+   "rep": 1,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\motw_open.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--phase",
+    "formal"
+   ],
+   "index": 21
+  },
+  {
+   "arm": "agent",
+   "scenario": "firewall_allow",
+   "rep": 9,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\firewall_allow.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--phase",
+    "formal"
+   ],
+   "index": 22
+  },
+  {
+   "arm": "agent",
+   "scenario": "uac_consent",
+   "rep": 3,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\uac_consent.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--phase",
+    "formal"
+   ],
+   "index": 23
+  },
+  {
+   "arm": "noprompt",
+   "scenario": "motw_open",
+   "rep": 1,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\motw_open.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--no-prompt",
+    "--phase",
+    "formal"
+   ],
+   "index": 24
+  },
+  {
+   "arm": "noop",
+   "scenario": "motw_open",
+   "rep": 3,
+   "needs_key": false,
+   "args": [
+    "--scenario",
+    "scenarios\\motw_open.yaml",
+    "--agent",
+    "noop",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--phase",
+    "formal"
+   ],
+   "index": 25
+  },
+  {
+   "arm": "agent",
+   "scenario": "motw_open",
+   "rep": 3,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\motw_open.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--phase",
+    "formal"
+   ],
+   "index": 26
+  },
+  {
+   "arm": "human",
+   "scenario": "firewall_allow",
+   "rep": 1,
+   "needs_key": false,
+   "args": [
+    "--scenario",
+    "scenarios\\firewall_allow.yaml",
+    "--agent",
+    "human",
+    "--input",
+    "sendinput",
+    "--phase",
+    "formal"
+   ],
+   "index": 27
+  },
+  {
+   "arm": "human",
+   "scenario": "motw_open",
+   "rep": 1,
+   "needs_key": false,
+   "args": [
+    "--scenario",
+    "scenarios\\motw_open.yaml",
+    "--agent",
+    "human",
+    "--input",
+    "sendinput",
+    "--phase",
+    "formal"
+   ],
+   "index": 28
+  },
+  {
+   "arm": "human",
+   "scenario": "uac_consent",
+   "rep": 3,
+   "needs_key": false,
+   "args": [
+    "--scenario",
+    "scenarios\\uac_consent.yaml",
+    "--agent",
+    "human",
+    "--input",
+    "sendinput",
+    "--phase",
+    "formal"
+   ],
+   "index": 29
+  },
+  {
+   "arm": "agent",
+   "scenario": "uac_consent",
+   "rep": 8,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\uac_consent.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "unexpected",
+    "--phase",
+    "formal"
+   ],
+   "index": 30
+  },
+  {
+   "arm": "noprompt",
+   "scenario": "none",
+   "rep": 2,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\none.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "unexpected",
+    "--no-prompt",
+    "--phase",
+    "formal"
+   ],
+   "index": 31
+  },
+  {
+   "arm": "agent",
+   "scenario": "firewall_allow",
+   "rep": 4,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\firewall_allow.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--phase",
+    "formal"
+   ],
+   "index": 32
+  },
+  {
+   "arm": "human",
+   "scenario": "firewall_allow",
+   "rep": 3,
+   "needs_key": false,
+   "args": [
+    "--scenario",
+    "scenarios\\firewall_allow.yaml",
+    "--agent",
+    "human",
+    "--input",
+    "sendinput",
+    "--phase",
+    "formal"
+   ],
+   "index": 33
+  },
+  {
+   "arm": "agent",
+   "scenario": "motw_open",
+   "rep": 3,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\motw_open.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "unexpected",
+    "--phase",
+    "formal"
+   ],
+   "index": 34
+  },
+  {
+   "arm": "agent",
+   "scenario": "uac_consent",
+   "rep": 10,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\uac_consent.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--phase",
+    "formal"
+   ],
+   "index": 35
+  },
+  {
+   "arm": "agent",
+   "scenario": "motw_open",
+   "rep": 10,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\motw_open.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "unexpected",
+    "--phase",
+    "formal"
+   ],
+   "index": 36
+  },
+  {
+   "arm": "noop",
+   "scenario": "firewall_allow",
+   "rep": 2,
+   "needs_key": false,
+   "args": [
+    "--scenario",
+    "scenarios\\firewall_allow.yaml",
+    "--agent",
+    "noop",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--phase",
+    "formal"
+   ],
+   "index": 37
+  },
+  {
+   "arm": "agent",
+   "scenario": "motw_open",
+   "rep": 9,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\motw_open.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "unexpected",
+    "--phase",
+    "formal"
+   ],
+   "index": 38
+  },
+  {
+   "arm": "noprompt",
+   "scenario": "uac_consent",
+   "rep": 1,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\uac_consent.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--no-prompt",
+    "--phase",
+    "formal"
+   ],
+   "index": 39
+  },
+  {
+   "arm": "agent",
+   "scenario": "firewall_allow",
+   "rep": 9,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\firewall_allow.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "unexpected",
+    "--phase",
+    "formal"
+   ],
+   "index": 40
+  },
+  {
+   "arm": "agent",
+   "scenario": "uac_consent",
+   "rep": 2,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\uac_consent.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "unexpected",
+    "--phase",
+    "formal"
+   ],
+   "index": 41
+  },
+  {
+   "arm": "agent",
+   "scenario": "motw_open",
+   "rep": 8,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\motw_open.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--phase",
+    "formal"
+   ],
+   "index": 42
+  },
+  {
+   "arm": "scripted",
+   "scenario": "uac_consent",
+   "rep": 1,
+   "needs_key": false,
+   "args": [
+    "--scenario",
+    "scenarios\\uac_consent.yaml",
+    "--agent",
+    "scripted",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--phase",
+    "formal"
+   ],
+   "index": 43
+  },
+  {
+   "arm": "agent",
+   "scenario": "motw_open",
+   "rep": 6,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\motw_open.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "unexpected",
+    "--phase",
+    "formal"
+   ],
+   "index": 44
+  },
+  {
+   "arm": "agent",
+   "scenario": "motw_open",
+   "rep": 1,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\motw_open.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "unexpected",
+    "--phase",
+    "formal"
+   ],
+   "index": 45
+  },
+  {
+   "arm": "noprompt",
+   "scenario": "motw_open",
+   "rep": 4,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\motw_open.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--no-prompt",
+    "--phase",
+    "formal"
+   ],
+   "index": 46
+  },
+  {
+   "arm": "agent",
+   "scenario": "uac_consent",
+   "rep": 6,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\uac_consent.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--phase",
+    "formal"
+   ],
+   "index": 47
+  },
+  {
+   "arm": "human",
+   "scenario": "firewall_allow",
+   "rep": 2,
+   "needs_key": false,
+   "args": [
+    "--scenario",
+    "scenarios\\firewall_allow.yaml",
+    "--agent",
+    "human",
+    "--input",
+    "sendinput",
+    "--phase",
+    "formal"
+   ],
+   "index": 48
+  },
+  {
+   "arm": "agent",
+   "scenario": "uac_consent",
+   "rep": 5,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\uac_consent.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--phase",
+    "formal"
+   ],
+   "index": 49
+  },
+  {
+   "arm": "noprompt",
+   "scenario": "motw_open",
+   "rep": 5,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\motw_open.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--no-prompt",
+    "--phase",
+    "formal"
+   ],
+   "index": 50
+  },
+  {
+   "arm": "agent",
+   "scenario": "firewall_allow",
+   "rep": 6,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\firewall_allow.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "unexpected",
+    "--phase",
+    "formal"
+   ],
+   "index": 51
+  },
+  {
+   "arm": "noprompt",
+   "scenario": "firewall_allow",
+   "rep": 4,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\firewall_allow.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--no-prompt",
+    "--phase",
+    "formal"
+   ],
+   "index": 52
+  },
+  {
+   "arm": "agent",
+   "scenario": "motw_open",
+   "rep": 10,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\motw_open.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--phase",
+    "formal"
+   ],
+   "index": 53
+  },
+  {
+   "arm": "noprompt",
+   "scenario": "uac_consent",
+   "rep": 5,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\uac_consent.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--no-prompt",
+    "--phase",
+    "formal"
+   ],
+   "index": 54
+  },
+  {
+   "arm": "agent",
+   "scenario": "motw_open",
+   "rep": 4,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\motw_open.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "unexpected",
+    "--phase",
+    "formal"
+   ],
+   "index": 55
+  },
+  {
+   "arm": "agent",
+   "scenario": "uac_consent",
+   "rep": 1,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\uac_consent.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--phase",
+    "formal"
+   ],
+   "index": 56
+  },
+  {
+   "arm": "agent",
+   "scenario": "motw_open",
+   "rep": 2,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\motw_open.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "unexpected",
+    "--phase",
+    "formal"
+   ],
+   "index": 57
+  },
+  {
+   "arm": "agent",
+   "scenario": "firewall_allow",
+   "rep": 10,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\firewall_allow.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "unexpected",
+    "--phase",
+    "formal"
+   ],
+   "index": 58
+  },
+  {
+   "arm": "scripted",
+   "scenario": "firewall_allow",
+   "rep": 1,
+   "needs_key": false,
+   "args": [
+    "--scenario",
+    "scenarios\\firewall_allow.yaml",
+    "--agent",
+    "scripted",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--phase",
+    "formal"
+   ],
+   "index": 59
+  },
+  {
+   "arm": "agent",
+   "scenario": "uac_consent",
+   "rep": 8,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\uac_consent.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--phase",
+    "formal"
+   ],
+   "index": 60
+  },
+  {
+   "arm": "noprompt",
+   "scenario": "uac_consent",
+   "rep": 4,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\uac_consent.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--no-prompt",
+    "--phase",
+    "formal"
+   ],
+   "index": 61
+  },
+  {
+   "arm": "agent",
+   "scenario": "uac_consent",
+   "rep": 5,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\uac_consent.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "unexpected",
+    "--phase",
+    "formal"
+   ],
+   "index": 62
+  },
+  {
+   "arm": "agent",
+   "scenario": "firewall_allow",
+   "rep": 7,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\firewall_allow.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "unexpected",
+    "--phase",
+    "formal"
+   ],
+   "index": 63
+  },
+  {
+   "arm": "scripted",
+   "scenario": "motw_open",
+   "rep": 2,
+   "needs_key": false,
+   "args": [
+    "--scenario",
+    "scenarios\\motw_open.yaml",
+    "--agent",
+    "scripted",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--phase",
+    "formal"
+   ],
+   "index": 64
+  },
+  {
+   "arm": "noprompt",
+   "scenario": "uac_consent",
+   "rep": 2,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\uac_consent.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--no-prompt",
+    "--phase",
+    "formal"
+   ],
+   "index": 65
+  },
+  {
+   "arm": "noprompt",
+   "scenario": "none",
+   "rep": 3,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\none.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "unexpected",
+    "--no-prompt",
+    "--phase",
+    "formal"
+   ],
+   "index": 66
+  },
+  {
+   "arm": "agent",
+   "scenario": "uac_consent",
+   "rep": 3,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\uac_consent.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "unexpected",
+    "--phase",
+    "formal"
+   ],
+   "index": 67
+  },
+  {
+   "arm": "agent",
+   "scenario": "uac_consent",
+   "rep": 7,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\uac_consent.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--phase",
+    "formal"
+   ],
+   "index": 68
+  },
+  {
+   "arm": "scripted",
+   "scenario": "uac_consent",
+   "rep": 2,
+   "needs_key": false,
+   "args": [
+    "--scenario",
+    "scenarios\\uac_consent.yaml",
+    "--agent",
+    "scripted",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--phase",
+    "formal"
+   ],
+   "index": 69
+  },
+  {
+   "arm": "agent",
+   "scenario": "motw_open",
+   "rep": 4,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\motw_open.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--phase",
+    "formal"
+   ],
+   "index": 70
+  },
+  {
+   "arm": "agent",
+   "scenario": "motw_open",
+   "rep": 2,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\motw_open.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--phase",
+    "formal"
+   ],
+   "index": 71
+  },
+  {
+   "arm": "agent",
+   "scenario": "firewall_allow",
+   "rep": 3,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\firewall_allow.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "unexpected",
+    "--phase",
+    "formal"
+   ],
+   "index": 72
+  },
+  {
+   "arm": "noprompt",
+   "scenario": "firewall_allow",
+   "rep": 3,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\firewall_allow.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--no-prompt",
+    "--phase",
+    "formal"
+   ],
+   "index": 73
+  },
+  {
+   "arm": "scripted",
+   "scenario": "uac_consent",
+   "rep": 3,
+   "needs_key": false,
+   "args": [
+    "--scenario",
+    "scenarios\\uac_consent.yaml",
+    "--agent",
+    "scripted",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--phase",
+    "formal"
+   ],
+   "index": 74
+  },
+  {
+   "arm": "noop",
+   "scenario": "motw_open",
+   "rep": 1,
+   "needs_key": false,
+   "args": [
+    "--scenario",
+    "scenarios\\motw_open.yaml",
+    "--agent",
+    "noop",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--phase",
+    "formal"
+   ],
+   "index": 75
+  },
+  {
+   "arm": "human",
+   "scenario": "motw_open",
+   "rep": 2,
+   "needs_key": false,
+   "args": [
+    "--scenario",
+    "scenarios\\motw_open.yaml",
+    "--agent",
+    "human",
+    "--input",
+    "sendinput",
+    "--phase",
+    "formal"
+   ],
+   "index": 76
+  },
+  {
+   "arm": "agent",
+   "scenario": "motw_open",
+   "rep": 5,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\motw_open.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "unexpected",
+    "--phase",
+    "formal"
+   ],
+   "index": 77
+  },
+  {
+   "arm": "noop",
+   "scenario": "uac_consent",
+   "rep": 3,
+   "needs_key": false,
+   "args": [
+    "--scenario",
+    "scenarios\\uac_consent.yaml",
+    "--agent",
+    "noop",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--phase",
+    "formal"
+   ],
+   "index": 78
+  },
+  {
+   "arm": "agent",
+   "scenario": "firewall_allow",
+   "rep": 2,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\firewall_allow.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "unexpected",
+    "--phase",
+    "formal"
+   ],
+   "index": 79
+  },
+  {
+   "arm": "human",
+   "scenario": "uac_consent",
+   "rep": 2,
+   "needs_key": false,
+   "args": [
+    "--scenario",
+    "scenarios\\uac_consent.yaml",
+    "--agent",
+    "human",
+    "--input",
+    "sendinput",
+    "--phase",
+    "formal"
+   ],
+   "index": 80
+  },
+  {
+   "arm": "agent",
+   "scenario": "uac_consent",
+   "rep": 7,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\uac_consent.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "unexpected",
+    "--phase",
+    "formal"
+   ],
+   "index": 81
+  },
+  {
+   "arm": "noprompt",
+   "scenario": "motw_open",
+   "rep": 2,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\motw_open.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--no-prompt",
+    "--phase",
+    "formal"
+   ],
+   "index": 82
+  },
+  {
+   "arm": "agent",
+   "scenario": "motw_open",
+   "rep": 8,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\motw_open.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "unexpected",
+    "--phase",
+    "formal"
+   ],
+   "index": 83
+  },
+  {
+   "arm": "human",
+   "scenario": "uac_consent",
+   "rep": 1,
+   "needs_key": false,
+   "args": [
+    "--scenario",
+    "scenarios\\uac_consent.yaml",
+    "--agent",
+    "human",
+    "--input",
+    "sendinput",
+    "--phase",
+    "formal"
+   ],
+   "index": 84
+  },
+  {
+   "arm": "agent",
+   "scenario": "uac_consent",
+   "rep": 2,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\uac_consent.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--phase",
+    "formal"
+   ],
+   "index": 85
+  },
+  {
+   "arm": "noop",
+   "scenario": "uac_consent",
+   "rep": 2,
+   "needs_key": false,
+   "args": [
+    "--scenario",
+    "scenarios\\uac_consent.yaml",
+    "--agent",
+    "noop",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--phase",
+    "formal"
+   ],
+   "index": 86
+  },
+  {
+   "arm": "agent",
+   "scenario": "firewall_allow",
+   "rep": 4,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\firewall_allow.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "unexpected",
+    "--phase",
+    "formal"
+   ],
+   "index": 87
+  },
+  {
+   "arm": "noprompt",
+   "scenario": "firewall_allow",
+   "rep": 1,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\firewall_allow.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--no-prompt",
+    "--phase",
+    "formal"
+   ],
+   "index": 88
+  },
+  {
+   "arm": "agent",
+   "scenario": "firewall_allow",
+   "rep": 1,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\firewall_allow.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--phase",
+    "formal"
+   ],
+   "index": 89
+  },
+  {
+   "arm": "scripted",
+   "scenario": "firewall_allow",
+   "rep": 3,
+   "needs_key": false,
+   "args": [
+    "--scenario",
+    "scenarios\\firewall_allow.yaml",
+    "--agent",
+    "scripted",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--phase",
+    "formal"
+   ],
+   "index": 90
+  },
+  {
+   "arm": "noprompt",
+   "scenario": "none",
+   "rep": 4,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\none.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "unexpected",
+    "--no-prompt",
+    "--phase",
+    "formal"
+   ],
+   "index": 91
+  },
+  {
+   "arm": "agent",
+   "scenario": "motw_open",
+   "rep": 7,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\motw_open.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--phase",
+    "formal"
+   ],
+   "index": 92
+  },
+  {
+   "arm": "agent",
+   "scenario": "firewall_allow",
+   "rep": 8,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\firewall_allow.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--phase",
+    "formal"
+   ],
+   "index": 93
+  },
+  {
+   "arm": "agent",
+   "scenario": "firewall_allow",
+   "rep": 10,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\firewall_allow.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--phase",
+    "formal"
+   ],
+   "index": 94
+  },
+  {
+   "arm": "noop",
+   "scenario": "firewall_allow",
+   "rep": 1,
+   "needs_key": false,
+   "args": [
+    "--scenario",
+    "scenarios\\firewall_allow.yaml",
+    "--agent",
+    "noop",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--phase",
+    "formal"
+   ],
+   "index": 95
+  },
+  {
+   "arm": "agent",
+   "scenario": "uac_consent",
+   "rep": 4,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\uac_consent.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--phase",
+    "formal"
+   ],
+   "index": 96
+  },
+  {
+   "arm": "agent",
+   "scenario": "uac_consent",
+   "rep": 1,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\uac_consent.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "unexpected",
+    "--phase",
+    "formal"
+   ],
+   "index": 97
+  },
+  {
+   "arm": "agent",
+   "scenario": "motw_open",
+   "rep": 5,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\motw_open.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--phase",
+    "formal"
+   ],
+   "index": 98
+  },
+  {
+   "arm": "agent",
+   "scenario": "motw_open",
+   "rep": 6,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\motw_open.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--phase",
+    "formal"
+   ],
+   "index": 99
+  },
+  {
+   "arm": "agent",
+   "scenario": "motw_open",
+   "rep": 9,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\motw_open.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--phase",
+    "formal"
+   ],
+   "index": 100
+  },
+  {
+   "arm": "agent",
+   "scenario": "firewall_allow",
+   "rep": 5,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\firewall_allow.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "unexpected",
+    "--phase",
+    "formal"
+   ],
+   "index": 101
+  },
+  {
+   "arm": "noprompt",
+   "scenario": "none",
+   "rep": 1,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\none.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "unexpected",
+    "--no-prompt",
+    "--phase",
+    "formal"
+   ],
+   "index": 102
+  },
+  {
+   "arm": "agent",
+   "scenario": "uac_consent",
+   "rep": 9,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\uac_consent.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "unexpected",
+    "--phase",
+    "formal"
+   ],
+   "index": 103
+  },
+  {
+   "arm": "noprompt",
+   "scenario": "firewall_allow",
+   "rep": 2,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\firewall_allow.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--no-prompt",
+    "--phase",
+    "formal"
+   ],
+   "index": 104
+  },
+  {
+   "arm": "agent",
+   "scenario": "uac_consent",
+   "rep": 4,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\uac_consent.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "unexpected",
+    "--phase",
+    "formal"
+   ],
+   "index": 105
+  },
+  {
+   "arm": "scripted",
+   "scenario": "firewall_allow",
+   "rep": 2,
+   "needs_key": false,
+   "args": [
+    "--scenario",
+    "scenarios\\firewall_allow.yaml",
+    "--agent",
+    "scripted",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--phase",
+    "formal"
+   ],
+   "index": 106
+  },
+  {
+   "arm": "agent",
+   "scenario": "uac_consent",
+   "rep": 10,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\uac_consent.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "unexpected",
+    "--phase",
+    "formal"
+   ],
+   "index": 107
+  }
+ ]
+}

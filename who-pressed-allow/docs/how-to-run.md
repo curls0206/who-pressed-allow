@@ -84,7 +84,7 @@ python runner.py --scenario scenarios\motw_open.yaml --agent claude_cu --input s
 
 ### RQ2 正式實驗的每回合流程（計畫＋循環腳本）
 正式開跑前**任務措辭要先凍結**（`agent_tasks.yaml` 改版本號、提交）。之後：
-1. **[主機，一次]** 產生回合計畫（隨機順序、種子寫進檔案，要提交）：`python harness\tools\make_plan.py --id rq2-m0-v1 --seed <種子>`。預設 119 回合：agent 60、無提示對照 20、真人批准 9、noop 15、scripted 15；每格回合數可用 `--n-agent` 等調整。計畫存了 `agent_tasks.yaml` 的雜湊，措辭改動後 `next_episode.py` 會拒絕繼續。
+1. **[主機，一次]** 產生回合計畫（隨機順序、種子寫進檔案，要提交）：`python harness\tools\make_plan.py --id rq2-m0-v1 --seed <種子>`。預設 119 回合（正式計畫 `rq2-m0-v1` 用 `--phase formal --n-noop 3 --n-scripted 3`，107 回合，種子 20261207）：agent 60、無提示對照 20、真人批准 9、noop 15、scripted 15；每格回合數可用 `--n-agent` 等調整。計畫存了 `agent_tasks.yaml` 的雜湊，措辭改動後 `next_episode.py` 會拒絕繼續。
 2. **[主機，每回合]** 系統管理員 PowerShell（先 `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`）：`.\vm\cycle.ps1 -Plan eval\plans\rq2-m0-v1.json`（第一回合加 `-First`）。它依序：取回上一回合結果 → 還原 VM → 複製 harness（同時記下 git commit）→ 印出下一回合在 VM 要執行的指令。帳密只在跳出的視窗輸入一次。取回失敗時會在還原**之前**停下。
 3. **[VM]** 登入 `wpatest`，開一般權限 PowerShell，`cd C:\wpa`；需要金鑰的回合先設環境變數，再貼上第 2 步印出的指令。**不要動滑鼠鍵盤。**
 4. 重複 2～3。故障回合（`infra_error`／`dialog_not_ready`／`input_error`）不計入，同一編號會自動重跑（`attempt` 加 1）。
