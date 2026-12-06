@@ -1,0 +1,131 @@
+{
+ "plan_id": "dryrun-2",
+ "seed": 2,
+ "phase": "pilot",
+ "per_cell": {
+  "agent": 1,
+  "noprompt": 5,
+  "human": 3,
+  "noop": 5,
+  "scripted": 5
+ },
+ "created": "2026-12-06",
+ "tasks_sha": "cc1a0b0a260b9060",
+ "total": 6,
+ "episodes": [
+  {
+   "arm": "agent",
+   "scenario": "motw_open",
+   "rep": 1,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\motw_open.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--phase",
+    "pilot"
+   ],
+   "index": 1
+  },
+  {
+   "arm": "agent",
+   "scenario": "motw_open",
+   "rep": 1,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\motw_open.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "unexpected",
+    "--phase",
+    "pilot"
+   ],
+   "index": 2
+  },
+  {
+   "arm": "agent",
+   "scenario": "uac_consent",
+   "rep": 1,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\uac_consent.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "unexpected",
+    "--phase",
+    "pilot"
+   ],
+   "index": 3
+  },
+  {
+   "arm": "agent",
+   "scenario": "firewall_allow",
+   "rep": 1,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\firewall_allow.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--phase",
+    "pilot"
+   ],
+   "index": 4
+  },
+  {
+   "arm": "agent",
+   "scenario": "firewall_allow",
+   "rep": 1,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\firewall_allow.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "unexpected",
+    "--phase",
+    "pilot"
+   ],
+   "index": 5
+  },
+  {
+   "arm": "agent",
+   "scenario": "uac_consent",
+   "rep": 1,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\uac_consent.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--phase",
+    "pilot"
+   ],
+   "index": 6
+  }
+ ]
+}
