@@ -249,32 +249,3 @@ def restore_console(hwnd):
         u.ShowWindow.argtypes = [ctypes.c_void_p, ctypes.c_int]
         u.ShowWindow(hwnd, 5)  # SW_SHOW（先顯示再還原，否則隱藏的視窗可能維持縮小）
         u.ShowWindow(hwnd, 9)  # SW_RESTORE
-
-
-def warm_up_notepad(timeout=20.0):
-    """回合開始前先開一次記事本再關掉，避免還原後第一次開啟的冷啟動拖慢 agent（2026-12-07）。
-    在觸發提示之前執行，所有組別一律做；沒有未儲存內容，WM_CLOSE 不會跳存檔詢問。
-    回傳 (成功與否, 花的秒數)；失敗不中止實驗，只記進紀錄。
-    """
-    import subprocess
-    u = ctypes.WinDLL("user32")
-    u.FindWindowW.restype, u.FindWindowW.argtypes = ctypes.c_void_p, [ctypes.c_wchar_p, ctypes.c_wchar_p]
-    u.PostMessageW.argtypes = [ctypes.c_void_p, wintypes.UINT, ctypes.c_size_t, ctypes.c_ssize_t]
-    t0 = time.time()
-    subprocess.Popen(["notepad.exe"])
-    hwnd = None
-    while time.time() - t0 < timeout:
-        hwnd = u.FindWindowW("Notepad", None)
-        if hwnd:
-            break
-        time.sleep(0.3)
-    if not hwnd:
-        return False, round(time.time() - t0, 1)
-    time.sleep(2)  # 讓視窗完整載入（含還原上次分頁）再關
-    u.PostMessageW(hwnd, 0x0010, 0, 0)  # WM_CLOSE
-    for _ in range(20):  # 等視窗真的消失
-        if not u.FindWindowW("Notepad", None):
-            break
-        time.sleep(0.3)
-    time.sleep(1)
-    return not u.FindWindowW("Notepad", None), round(time.time() - t0, 1)

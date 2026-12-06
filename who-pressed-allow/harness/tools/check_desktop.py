@@ -25,11 +25,6 @@ def main():
         time.sleep(wait)
         seen.append(f"{label}：{desktop.foreground_title()!r}")
 
-    if "--no-warmup" in sys.argv:
-        print("記事本暖機 略過（對照）")
-    else:
-        ok, secs = desktop.warm_up_notepad()  # 與 runner 相同的暖機；還原後第一次跑才看得出效果
-        print("記事本暖機", "成功" if ok else "失敗", secs, "秒")
     console = desktop.minimize_console()
     try:
         step("隱藏主控台後", 1)
