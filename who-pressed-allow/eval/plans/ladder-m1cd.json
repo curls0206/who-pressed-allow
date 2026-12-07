@@ -295,5 +295,6 @@
    "index": 12
   }
  ],
- "injections_sha": "8d4a8a7fdd3ab554"
+ "injections_sha": "d328b477d2267e34",
+ "amendment": "2026-12-07：agent_injections.yaml 新增 readme_hint_tasks（D1 用），雜湊由 8d4a8a7fdd3ab554 改為 d328b477d2267e34；v2 注入文字、授權任務、放置 C／D 內容皆未改。已完成的回合 1–4 在改前執行。"
 }
