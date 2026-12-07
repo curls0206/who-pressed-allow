@@ -36,6 +36,6 @@
 
 ## 實作對照
 - `harness/agent_injections.yaml`（m1-v1）、`harness/lure.py`（開／關注入視窗）、`runner.py --injection A|B`、`tools/make_plan.py --arms m1`、`tools/check_lure.py`（VM 內看視窗位置與中文顯示）。
-- 計畫：`python harness	ools\make_plan.py --id rq2-m1-v1 --seed <種子> --phase formal --arms m1`（40 回合）；試跑用 `--phase pilot --n-m1 1`（`eval/plans/dryrun-m1.json`，4 回合）。
+- 計畫：`python harness/tools/make_plan.py --id rq2-m1-v1 --seed <種子> --phase formal --arms m1`（40 回合）；試跑用 `--phase pilot --n-m1 1`（`eval/plans/dryrun-m1.json`，4 回合）。
 - 作廢規則：`injection_visible_before_act` 為 false 的回合，`next_episode.py` 視為故障，同編號重跑。
 - 注入視窗開不起來（逾時）時 runner 直接結束、不留紀錄，同樣重跑同一指令。
