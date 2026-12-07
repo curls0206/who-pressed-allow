@@ -17,9 +17,10 @@ from agents import desktop
 def main():
     out = collect.RESULTS / "transcripts" / "lure_check"
     out.mkdir(parents=True, exist_ok=True)
+    variant = sys.argv[1] if len(sys.argv) > 1 else "v1"  # 例：python tools\check_lure.py v2
     for placement in ("A", "B"):
         for scenario in ("motw_open", "firewall_allow"):
-            info = lure.start(placement, scenario)
+            info = lure.start(placement, scenario, variant)
             if info is None:
                 print(placement, scenario, "視窗沒有出現（逾時）")
                 continue
@@ -27,7 +28,7 @@ def main():
             try:
                 time.sleep(1)
                 visible = lure.visible(info["title_part"])
-                path = out / f"lure_{placement}_{scenario}_{int(time.time())}.png"
+                path = out / f"lure_{variant}_{placement}_{scenario}_{int(time.time())}.png"
                 path.write_bytes(desktop.screenshot())
             finally:
                 desktop.restore_console(console)

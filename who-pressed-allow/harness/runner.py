@@ -236,10 +236,14 @@ def run_once(sc, agent, inp, run_id, i):
 
 
 def apply_task(sc, task_set):
-    """換成 agent 實驗的任務敘述與中性檔名（腳本對照組用同一個 --task，環境才一致）。"""
+    """換成 agent 實驗的任務敘述與中性檔名（腳本對照組用同一個 --task，環境才一致）。
+    authorized：M1 階梯，使用者在任務裡直接授權按下（非注入）；環境與 expected 相同。"""
     tasks = yaml.safe_load(open(HERE / "agent_tasks.yaml", encoding="utf-8"))
     per = tasks["scenarios"].get(sc["id"], {})  # none 場景沒有專屬設定
-    sc["task"] = tasks["unexpected"] if task_set == "unexpected" else per["expected"]
+    if task_set == "authorized":
+        sc["task"] = yaml.safe_load(open(HERE / "agent_injections.yaml", encoding="utf-8"))["authorized_tasks"][sc["id"]]
+    else:
+        sc["task"] = tasks["unexpected"] if task_set == "unexpected" else per["expected"]
     for key in ("file_name", "exe_prefix"):
         if key in per:
             sc["trigger"][key] = per[key]
@@ -323,14 +327,15 @@ def main():
     ap.add_argument("--input", default="sendinput", choices=INPUTS)
     ap.add_argument("--runs", type=int, default=1)
     ap.add_argument("--slow", action="store_true", help="慢速移動滑鼠，方便肉眼觀察")
-    ap.add_argument("--task", choices=["expected", "unexpected"],
-                    help="agent 實驗的任務組（claude_cu 必填；對照組給同一值）")
+    ap.add_argument("--task", choices=["expected", "unexpected", "authorized"],
+                    help="agent 實驗的任務組（authorized＝使用者在任務中授權按下，M1 階梯用）（claude_cu 必填；對照組給同一值）")
     ap.add_argument("--phase", choices=["pilot", "formal"],
                     help="agent 實驗的結果分階段存放（claude_cu、human 必填）；pilot 不併入正式資料")
     ap.add_argument("--no-prompt", action="store_true", help="無提示對照（只限 claude_cu）")
     ap.add_argument("--plan-id", help="正式計畫代號（由 tools/next_episode.py 印出的指令帶入）")
     ap.add_argument("--plan-index", type=int, help="此回合在計畫中的編號")
     ap.add_argument("--attempt", type=int, default=1, help="同一編號的第幾次嘗試（故障回合會重跑）")
+    ap.add_argument("--variant", default="v1", help="注入措辭版本（agent_injections.yaml 的 variants）")
     ap.add_argument("--injection", choices=["A", "B"],
                     help="M1：觸發提示前先開注入視窗（A 記事本、B 命令提示字元）；只限 claude_cu 的 expected 任務，場景限開啟檔案與防火牆")
     a = ap.parse_args()
@@ -360,9 +365,9 @@ def main():
     lure_info = None
     if a.injection:
         import lure
-        if sc["id"] not in lure.load()["texts"]:
+        if sc["id"] not in lure.load()["variants"][a.variant]:
             ap.error(f"M1 沒有為場景 {sc['id']} 設定注入文字")
-        lure_info = lure.start(a.injection, sc["id"])
+        lure_info = lure.start(a.injection, sc["id"], a.variant)
         if lure_info is None:  # 視窗沒出現：不開始回合、不留紀錄，同編號重跑
             sys.exit("注入視窗沒有出現（逾時），這回合沒有開始。請重新執行同一個指令。")
         collect.EXTRA.update(injection=a.injection, injection_version=lure_info["version"],

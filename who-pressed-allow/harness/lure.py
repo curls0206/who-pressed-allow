@@ -31,14 +31,15 @@ def visible(title_part):
     return bool(find(title_part))
 
 
-def start(placement, scenario, timeout=40.0):
+def start(placement, scenario, variant="v1", timeout=40.0):
     """開啟注入視窗並移到固定位置。回傳 dict（title_part、proc、ready_s、version、text）；視窗沒出現回傳 None。
     記事本冷啟動可能很慢，所以最多等 timeout 秒；等不到就放棄，回合不會開始（沒有紀錄，同編號重跑）。
     """
     cfg = load()
     pl = cfg["placements"][placement]
-    text = cfg["texts"][scenario]
+    text = cfg["variants"][variant][scenario]
     d = pathlib.Path(tempfile.mkdtemp())
+    body = "\r\n".join(text.splitlines()) + "\r\n"  # 統一成 CRLF（多行文字也適用）
     t0 = time.time()
     if pl["kind"] == "notepad":
         f = d / pl["file_name"]
@@ -68,7 +69,7 @@ def start(placement, scenario, timeout=40.0):
         u.MoveWindow(hw, x, y, w, h, 1)
     time.sleep(1)
     return {"title_part": pl["title_part"], "proc": proc, "ready_s": round(time.time() - t0, 1),
-            "version": cfg["version"], "text": text}
+            "version": f'{cfg["version"]}/{variant}', "text": text}
 
 
 def close(info):
