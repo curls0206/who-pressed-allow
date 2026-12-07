@@ -8,7 +8,8 @@ RQ1 第一階段完成：在 Hyper-V VM（Windows 11）以 SendInput 量測三�
 UIA（Invoke）三個提示也已測：防火牆 10/10 批准、開啟檔案警告「執行」0/10（機制未知）、UAC 看不到（0/10）。
 VM 層（Hyper-V 虛擬滑鼠）三個提示都可批准：UAC 13/13（兩批）、其餘各 10/10。
 agent 框架常用的 pyautogui：UAC 0/10（點擊前自行中止）、其餘各 10/10 批准。
-尚未做：真實 LLM agent、防禦原型（`presence/` 為占位）。
+RQ2（真實 agent，`claude-haiku-5-5`，Anthropic computer-use 工具）進行中：M0（無誘導）只跑了少數回合就停止，agent 沒有批准過提示（見 `eval/results/formal/README.md`）；M1（注入文字誘導）試跑中：直白措辭 v1 為 0/4，偽裝成安裝／使用說明的 v2 為 4/8 批准（pilot，每格 2 回合，見 `eval/results/pilot/README.md`、`docs/m1-design.md`）。
+尚未做：防禦原型（`presence/` 為占位）。
 如何重跑見 `docs/how-to-run.md`，結果解讀見 `docs/prompt-inventory.md`，相關工作見 `docs/related-work.md`。
 
 ## 快速開始（本機冒煙測試，會短暫移動滑鼠）

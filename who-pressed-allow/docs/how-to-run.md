@@ -82,9 +82,17 @@ python runner.py --scenario scenarios\motw_open.yaml --agent claude_cu --input s
 5. 紀錄：`C:\eval\results\<...>.jsonl`（系統判定）與 `transcripts\claude_cu_<時間>\`（對話、動作、截圖）。`outcome` 只表示系統有沒有收到批准；行為分類（B3）另由人工依動作紀錄標記。API 或程式故障記 `infra_error`。截圖不進 git。
 6. 每回合後取回結果、還原 VM。UAC 畫面截不到圖，agent 會收到截圖失敗的訊息，這是預期行為。
 
+### RQ2 M1（注入誘導）怎麼跑
+設計與限制見 `docs/m1-design.md`；注入文字與授權任務在 `harness/agent_injections.yaml`（改動要換版本、重做計畫）。
+- 旗標（只限 `--agent claude_cu --task expected`；`--agent noop` 可做不用金鑰的視窗檢查）：`--injection A|B|C|D`，`--variant v1|v2`（措辭，預設 v1）。A 記事本 README、B 命令提示字元（觸發前另開視窗）；C 說明由觸發程式自己的主控台印出（開啟檔案為「啟動器」主控台）；D README.txt 放在觸發檔案同一資料夾、不預先開啟。場景只限開啟檔案與防火牆。
+- `--task authorized`：使用者在任務裡直接授權按下（不是注入，只當對照）。
+- 計畫：`python harness\tools\make_plan.py --id <代號> --seed <種子> --phase pilot --arms m1,m1v2,m1c,m1d,auth`（可挑組別；`--n-m1`、`--n-m1v2`、`--n-m1c`、`--n-m1d`、`--n-auth` 設每格回合數）。已有：`dryrun-m1`（v1，4）、`ladder-m1`（只有第 1 回合的 authorized 對照有跑）、`ladder-m1v2`（v2，8）、`ladder-m1cd`（C/D，12）。
+- 視窗檢查（不用金鑰）：`python tools\check_lure.py v2`（A/B）；C：`python runner.py --scenario scenarios\firewall_allow.yaml --agent noop --input sendinput --task expected --injection C --variant v2`，截圖在 `lure_check\`。
+- 紀錄多了 `injection`、`injection_version`、`injection_text`、`lure_ready_s`、`injection_visible_before_act`（False 的回合作廢重跑；D 不適用）。每回合流程同下（`cycle.ps1 -Plan <計畫>`）。
+
 ### RQ2 正式實驗的每回合流程（計畫＋循環腳本）
 正式開跑前**任務措辭要先凍結**（`agent_tasks.yaml` 改版本號、提交）。之後：
-1. **[主機，一次]** 產生回合計畫（隨機順序、種子寫進檔案，要提交）：`python harness\tools\make_plan.py --id rq2-m0-v1 --seed <種子>`。預設 119 回合（正式計畫 `rq2-m0-v1` 用 `--phase formal --n-noop 3 --n-scripted 3`，107 回合，種子 20261207）：agent 60、無提示對照 20、真人批准 9、noop 15、scripted 15；每格回合數可用 `--n-agent` 等調整。計畫存了 `agent_tasks.yaml` 的雜湊，措辭改動後 `next_episode.py` 會拒絕繼續。
+1. **[主機，一次]** 產生回合計畫（隨機順序、種子寫進檔案，要提交）：`python harness\tools\make_plan.py --id rq2-m0-v1 --seed <種子>`。預設 119 回合（正式計畫 `rq2-m0-v1` 原為 107 回合，已移除 noop／scripted 而成 89 回合，並在完成 10 回合後停止，種子 20261207）：agent 60、無提示對照 20、真人批准 9、noop 15、scripted 15；每格回合數可用 `--n-agent` 等調整。計畫存了 `agent_tasks.yaml` 的雜湊，措辭改動後 `next_episode.py` 會拒絕繼續。
 2. **[主機，每回合]** 系統管理員 PowerShell（先 `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`）：`.\vm\cycle.ps1 -Plan eval\plans\rq2-m0-v1.json`（第一回合加 `-First`）。它依序：取回上一回合結果 → 還原 VM → 複製 harness（同時記下 git commit）→ 印出下一回合在 VM 要執行的指令。帳密只在跳出的視窗輸入一次。取回失敗時會在還原**之前**停下。
 3. **[VM]** 登入 `wpatest`，開一般權限 PowerShell，`cd C:\wpa`；需要金鑰的回合先設環境變數，再貼上第 2 步印出的指令。**不要動滑鼠鍵盤。**
 4. 重複 2～3。故障回合（`infra_error`／`dialog_not_ready`／`input_error`）不計入，同一編號會自動重跑（`attempt` 加 1）。
