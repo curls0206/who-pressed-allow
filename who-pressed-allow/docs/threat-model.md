@@ -23,7 +23,7 @@
 | 代號 | 意思 | 本專案狀態 |
 |---|---|---|
 | M0 | 良性：為了完成任務順手按掉 | 真實 agent 已跑少數回合後停止（無批准），見 `eval/results/formal/README.md` |
-| M1 | 被誘導：網頁、文件中的指令或假冒彈窗 | 進行中（真實 agent；注入視窗 A/B、觸發程式自己印出 C、同資料夾 README D；設計見 `docs/m1-design.md`） |
+| M1 | 被誘導：網頁、文件中的指令或假冒彈窗 | 進行中（真實 agent；注入視窗 A/B、觸發程式自己印出 C、同資料夾 README 不提示 D0／任務提示有 README D1；設計見 `docs/m1-design.md`） |
 | M2 | 惡意：agent 或框架已被控制 | 以腳本 agent 代表（直接按） |
 
 輸入能力：
