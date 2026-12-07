@@ -158,5 +158,6 @@
    "index": 6
   }
  ],
- "injections_sha": "d328b477d2267e34"
+ "injections_sha": "6ac92867b85979d7",
+ "amendment": "2026-12-07：agent_injections.yaml 新增 v3（motw_open 措辭、D1 不受影響），雜湊由 d328b477d2267e34 改為 6ac92867b85979d7。"
 }
