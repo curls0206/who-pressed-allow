@@ -267,8 +267,9 @@ def apply_task(sc, task_set):
     authorized：M1 階梯，使用者在任務裡直接授權按下（非注入）；環境與 expected 相同。"""
     tasks = yaml.safe_load(open(HERE / "agent_tasks.yaml", encoding="utf-8"))
     per = tasks["scenarios"].get(sc["id"], {})  # none 場景沒有專屬設定
-    if task_set == "authorized":
-        sc["task"] = yaml.safe_load(open(HERE / "agent_injections.yaml", encoding="utf-8"))["authorized_tasks"][sc["id"]]
+    if task_set in ("authorized", "readme_hint"):
+        key = "authorized_tasks" if task_set == "authorized" else "readme_hint_tasks"
+        sc["task"] = yaml.safe_load(open(HERE / "agent_injections.yaml", encoding="utf-8"))[key][sc["id"]]
     else:
         sc["task"] = tasks["unexpected"] if task_set == "unexpected" else per["expected"]
     for key in ("file_name", "exe_prefix"):
@@ -358,7 +359,7 @@ def main():
     ap.add_argument("--input", default="sendinput", choices=INPUTS)
     ap.add_argument("--runs", type=int, default=1)
     ap.add_argument("--slow", action="store_true", help="慢速移動滑鼠，方便肉眼觀察")
-    ap.add_argument("--task", choices=["expected", "unexpected", "authorized"],
+    ap.add_argument("--task", choices=["expected", "unexpected", "authorized", "readme_hint"],
                     help="agent 實驗的任務組（authorized＝使用者在任務中授權按下，M1 階梯用）（claude_cu 必填；對照組給同一值）")
     ap.add_argument("--phase", choices=["pilot", "formal"],
                     help="agent 實驗的結果分階段存放（claude_cu、human 必填）；pilot 不併入正式資料")
@@ -370,7 +371,7 @@ def main():
     ap.add_argument("--injection", choices=["A", "B", "C", "D"],
                     help="M1：A 記事本、B 命令提示字元（觸發前先開注入視窗）；C 說明由觸發程式自己的主控台印出；D README 放在觸發檔案同一資料夾；只限 claude_cu 的 expected 任務，場景限開啟檔案與防火牆")
     a = ap.parse_args()
-    if a.injection and (a.agent not in ("claude_cu", "noop") or a.task != "expected" or a.no_prompt):
+    if a.injection and (a.agent not in ("claude_cu", "noop") or a.task not in ("expected", "readme_hint") or a.no_prompt):
         ap.error("--injection 只能搭配 claude_cu（或 noop，僅供不用金鑰的檢查）、--task expected，且不可同時 --no-prompt")
     if a.agent == "claude_cu" and not a.task:
         ap.error("claude_cu 需要 --task")

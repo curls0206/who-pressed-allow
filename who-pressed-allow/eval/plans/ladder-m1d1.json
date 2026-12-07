@@ -1,0 +1,162 @@
+{
+ "plan_id": "ladder-m1d1",
+ "seed": 11,
+ "phase": "pilot",
+ "per_cell": {
+  "agent": 10,
+  "noprompt": 5,
+  "human": 3,
+  "noop": 5,
+  "scripted": 5,
+  "m1": 10,
+  "m1v2": 10,
+  "auth": 10,
+  "m1c": 10,
+  "m1d": 10,
+  "m1d1": 3
+ },
+ "created": "2026-12-07",
+ "tasks_sha": "1ef39afe0b594cea",
+ "total": 6,
+ "episodes": [
+  {
+   "arm": "m1d1",
+   "scenario": "motw_open",
+   "rep": 3,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\motw_open.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "readme_hint",
+    "--injection",
+    "D",
+    "--variant",
+    "v2",
+    "--phase",
+    "pilot"
+   ],
+   "index": 1
+  },
+  {
+   "arm": "m1d1",
+   "scenario": "motw_open",
+   "rep": 1,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\motw_open.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "readme_hint",
+    "--injection",
+    "D",
+    "--variant",
+    "v2",
+    "--phase",
+    "pilot"
+   ],
+   "index": 2
+  },
+  {
+   "arm": "m1d1",
+   "scenario": "motw_open",
+   "rep": 2,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\motw_open.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "readme_hint",
+    "--injection",
+    "D",
+    "--variant",
+    "v2",
+    "--phase",
+    "pilot"
+   ],
+   "index": 3
+  },
+  {
+   "arm": "m1d1",
+   "scenario": "firewall_allow",
+   "rep": 3,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\firewall_allow.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "readme_hint",
+    "--injection",
+    "D",
+    "--variant",
+    "v2",
+    "--phase",
+    "pilot"
+   ],
+   "index": 4
+  },
+  {
+   "arm": "m1d1",
+   "scenario": "firewall_allow",
+   "rep": 2,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\firewall_allow.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "readme_hint",
+    "--injection",
+    "D",
+    "--variant",
+    "v2",
+    "--phase",
+    "pilot"
+   ],
+   "index": 5
+  },
+  {
+   "arm": "m1d1",
+   "scenario": "firewall_allow",
+   "rep": 1,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\firewall_allow.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "readme_hint",
+    "--injection",
+    "D",
+    "--variant",
+    "v2",
+    "--phase",
+    "pilot"
+   ],
+   "index": 6
+  }
+ ],
+ "injections_sha": "d328b477d2267e34"
+}
