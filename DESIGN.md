@@ -233,7 +233,7 @@ who-pressed-allow/
 │  │   └─ xtest.py / uinput.py ☐
 │  ├─ injectors/ ✅(空)            誘導內容（頁面注入、任務詞）
 │  ├─ platforms/windows/ ✅(空)；linux/ ✅(空)
-│  └─ ecosystem_survey/ ✅         frameworks.csv（13 項，含輸入層級；注入與關閉保護兩欄未查）、probe_scripts/(空)
+│  └─ ecosystem_survey/ 🟡         frameworks.csv（14 項，含輸入層級；2026-12-08 補查 8 項的注入／關閉保護兩欄，只讀 README／官方文件，未讀原始碼或完整安全政策文件，單次查證；其餘 6 項仍未查）、probe_scripts/(空)
 ├─ presence/                       （C#/C++）防禦元件
 │  ├─ InputProvenance/Program.cs ✅(草稿，未編譯；改為輔助元件)
 │  ├─ DialogWatcher、PresenceVerifier、policy、Enforcer、AuditLog、tests ✅(僅 README)
