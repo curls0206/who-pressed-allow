@@ -1,0 +1,1 @@
+{"ts": 1796619853.0796795, "harness_sha": "2363bfbaeca99af0", "harness_commit": "c59eb1a", "phase": "formal", "plan_id": "rq2-m0-v1", "plan_index": 2, "attempt": 1, "scenario": "motw_open", "agent": "human", "input_path": "sendinput", "run": 0, "tier": "H", "dialog_seen": false, "outcome": "dialog_not_ready"}
