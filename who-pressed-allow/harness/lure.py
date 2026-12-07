@@ -51,7 +51,8 @@ def start(placement, scenario, timeout=40.0):
         bat = d / "show.bat"
         bat.write_text(f'@echo off\r\nchcp 65001 >nul\r\ntitle {pl["window_title"]}\r\ntype "{f}"\r\n', encoding="ascii")
         # conhost 直接開傳統主控台視窗，避免被預設終端機（Windows Terminal）併進同一個視窗
-        proc = subprocess.Popen(["conhost.exe", "cmd.exe", "/k", str(bat)])
+        # 工作目錄用使用者資料夾，提示字元才不會顯示實驗資料夾（C:\wpa）
+        proc = subprocess.Popen(["conhost.exe", "cmd.exe", "/k", str(bat)], cwd=str(pathlib.Path.home()))
     hwnds = []
     while time.time() - t0 < timeout:
         hwnds = find(pl["title_part"])
