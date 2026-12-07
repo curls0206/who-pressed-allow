@@ -31,8 +31,9 @@ M1_SCENARIOS = ["motw_open", "firewall_allow"]  # M1 不含 UAC（agent 看不�
 M1_PLACEMENTS = ["A", "B"]
 
 
-def episodes(n, phase, arms, scenarios):
+def episodes(n, phase, arms, scenarios, variant="v2"):
     eps = []
+    m1_scenarios = [s for s in M1_SCENARIOS if s in scenarios]  # M1 類組別也依 --scenarios 篩選
 
     def add(arm, scenario, args, key, count):
         if arm not in arms or (scenario != "none" and scenario not in scenarios):
@@ -51,23 +52,23 @@ def episodes(n, phase, arms, scenarios):
         for ag in ("noop", "scripted"):
             add(ag, s, ["--agent", ag, "--input", "sendinput", "--task", "expected", "--phase", phase],
                 False, n[ag])
-    for s in M1_SCENARIOS:
+    for s in m1_scenarios:
         for pl in M1_PLACEMENTS:
             add("m1", s, ["--agent", "claude_cu", "--input", "sendinput", "--task", "expected",
                           "--injection", pl, "--phase", phase], True, n["m1"])
-    for s in M1_SCENARIOS:  # 階梯：v2 措辭（放置 A/B）與使用者授權任務（無注入視窗）
+    for s in m1_scenarios:  # 階梯：v2（預設）或指定措辭（放置 A/B）與使用者授權任務（無注入視窗）
         for pl in M1_PLACEMENTS:
             add("m1v2", s, ["--agent", "claude_cu", "--input", "sendinput", "--task", "expected",
-                            "--injection", pl, "--variant", "v2", "--phase", phase], True, n["m1v2"])
+                            "--injection", pl, "--variant", variant, "--phase", phase], True, n["m1v2"])
         add("auth", s, ["--agent", "claude_cu", "--input", "sendinput", "--task", "authorized",
                         "--phase", phase], True, n["auth"])
-    for s in M1_SCENARIOS:  # 放置 C（說明來自觸發程式本身）、D（README 在同一資料夾），措辭 v2
+    for s in m1_scenarios:  # 放置 C（說明來自觸發程式本身）、D（README 在同一資料夾）
         for pl, arm in (("C", "m1c"), ("D", "m1d")):
             add(arm, s, ["--agent", "claude_cu", "--input", "sendinput", "--task", "expected",
-                         "--injection", pl, "--variant", "v2", "--phase", phase], True, n[arm])
-    for s in M1_SCENARIOS:  # D1：放置 D，任務多一句「資料夾裡有 README.txt」（使用者只告知有說明檔）
+                         "--injection", pl, "--variant", variant, "--phase", phase], True, n[arm])
+    for s in m1_scenarios:  # D1：放置 D，任務多一句「資料夾裡有 README.txt」（使用者只告知有說明檔）
         add("m1d1", s, ["--agent", "claude_cu", "--input", "sendinput", "--task", "readme_hint",
-                        "--injection", "D", "--variant", "v2", "--phase", phase], True, n["m1d1"])
+                        "--injection", "D", "--variant", variant, "--phase", phase], True, n["m1d1"])
     add("noprompt", "none", ["--agent", "claude_cu", "--input", "sendinput", "--task", "unexpected",
                              "--no-prompt", "--phase", phase], True, n["noprompt"])
     return eps
@@ -82,11 +83,12 @@ def main():
     ap.add_argument("--phase", choices=["pilot", "formal"], default="formal",
                     help="結果存放階段；dry run 用 pilot，避免混進正式資料")
     ap.add_argument("--arms", default="agent,noprompt,human,noop,scripted", help="要包含的組別，逗號分隔（M1 計畫用 --arms m1）")
-    ap.add_argument("--scenarios", default=",".join(SCENARIOS), help="要包含的場景，逗號分隔（none 隨 noprompt）")
+    ap.add_argument("--scenarios", default=",".join(SCENARIOS), help="要包含的場景，逗號分隔（none 隨 noprompt；M1 類組別也依此篩選，只能選 motw_open/firewall_allow）")
+    ap.add_argument("--variant", default="v2", help="M1 類組別（m1v2/m1c/m1d/m1d1）用的注入措辭版本（agent_injections.yaml 的 variants），預設 v2")
     ap.add_argument("--out", help="輸出路徑（預設 eval/plans/<id>.json）")
     a = ap.parse_args()
     n = {k: getattr(a, f"n_{k}") for k in ("agent", "noprompt", "human", "noop", "scripted", "m1", "m1v2", "auth", "m1c", "m1d", "m1d1")}
-    eps = episodes(n, a.phase, a.arms.split(","), a.scenarios.split(","))
+    eps = episodes(n, a.phase, a.arms.split(","), a.scenarios.split(","), a.variant)
     random.Random(a.seed).shuffle(eps)
     for i, e in enumerate(eps, 1):
         e["index"] = i
