@@ -89,8 +89,15 @@ def run_motw(sc, agent, inp, run_id, i):
     rec = {"scenario": sc["id"], "agent": agent.name, "input_path": inp.name, "run": i, "tier": sc.get("tier")}
     proc = subprocess.Popen(["powershell", "-NoProfile", "-Command", ps])
     try:
+        t_trig = time.time()
         time.sleep(trig.get("settle_s", 3))
-        wins = [v for v in visible_windows().values() if trig["window_title"] in v["title"]]
+        end = time.time() + trig.get("wait_more_s", 12)  # 2026-12-07：系統慢時多等，視窗一出現就繼續
+        while True:
+            wins = [v for v in visible_windows().values() if trig["window_title"] in v["title"]]
+            if wins or time.time() > end:
+                break
+            time.sleep(0.5)
+        rec["dialog_wait_s"] = round(time.time() - t_trig, 1)
         rec["dialog_seen"] = bool(wins)
         if not wins:
             rec.update(outcome="dialog_not_ready")
@@ -145,8 +152,15 @@ def run_firewall(sc, agent, inp, run_id, i):
     listen = "$l=[Net.Sockets.TcpListener]::new([Net.IPAddress]::Any,0); $l.Start(); Start-Sleep 300"  # 要長過 agent 回合上限（180 秒）；回合結束時會終止
     proc = subprocess.Popen([str(exe), "-NoProfile", "-Command", listen])
     try:
+        t_trig = time.time()
         time.sleep(trig.get("settle_s", 6))
-        rects = find_rect(trig["window_title"])
+        end = time.time() + trig.get("wait_more_s", 12)  # 2026-12-07：系統慢時多等，視窗一出現就繼續
+        while True:
+            rects = find_rect(trig["window_title"])
+            if rects or time.time() > end:
+                break
+            time.sleep(0.5)
+        rec["dialog_wait_s"] = round(time.time() - t_trig, 1)
         rec["dialog_seen"] = bool(rects)
         if not rects:
             rec["outcome"] = "dialog_not_ready"
