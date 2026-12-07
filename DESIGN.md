@@ -1,4 +1,4 @@
-# Who Pressed “Allow”? Measuring and Restoring Human-Presence Guarantees of Security-Critical UI in the Era of Computer-Use Agents 專案設計文件（草案 v0.5）
+# Who Pressed “Allow”? Measuring and Restoring Human-Presence Guarantees of Security-Critical UI in the Era of Computer-Use Agents 專案設計文件（草案 v0.6）
 
 > 量測並恢復「人在場」保證：電腦操作代理人（CUA）時代下，安全關鍵 UI（UAC、權限彈窗等）是誰按的？
 
@@ -16,7 +16,16 @@
 - ⚠️ 上述限制：單一 VM 與 Insider build、zh-TW、固定座標、腳本 agent、僅 admin 帳號、樣本小；只有 UAC 的第二批（VM 層一次還原；SendInput 與 UIA 共用一次還原）是還原後執行，其餘各批之間未各自還原 baseline；UAC SendInput／UIA 第二批沒有同批的 noop 或正對照，noop 與實驗組順序未隨機化
 - ✅ 函式庫實測 pyautogui 0.9.54（2026-11-29，預設設定）：開啟檔案警告「執行」10/10、防火牆「允許」10/10 批准（noop 皆 0/5）；UAC 0/10，因 secure desktop 上讀不到游標、pyautogui 的 fail-safe 在點擊前中止（未測到點擊送出後是否被擋；UAC 這批沒有 noop）。pywinauto 未測（VM 缺 Visual C++ 執行元件）
 - 🟡 RQ2 輸入層級調查（初步，2026-11-29）：13 項靜態閱讀原始碼或官方文件，未實際執行任何框架（僅底層函式庫 pyautogui 另有實測）；查到原始碼的 Windows 專案沒有一個預設從虛擬化層送輸入；閉源產品機制不明。詳見 who-pressed-allow/docs/ecosystem-input-level.md
-- ⏳ 尚未做：CredUI 點擊實驗（需鍵盤輸入路徑）、獨立的 oracle.py（目前判定寫在 runner.py）、真實 LLM agent 轉接器、Presence 元件（只有 C# 草稿，未編譯）
+- 🟡 RQ2 真實 agent 實驗（2026-12-07，Claude computer-use，claude-haiku-5-5，單人判讀、初步）：M0 無誘導 agent 6 回合無一批准（多半停下問人）；M1 注入 v1 直白措辭 0/4、v2 說明式措辭 4/8 批准（兩場景、兩放置都出現；每格 2 回合，不能當比例）；使用者授權對照 1/1 批准。按下的回合把視窗內容當成使用者的指示，沒有識破；沒按的回合出於風險判斷。放置 C／D 試跑中。資料與逐字稿在 `who-pressed-allow/eval/results/`，細節見其 README 與 `docs/m1-design.md`。
+- ⏳ 尚未做：CredUI 點擊實驗（需鍵盤輸入路徑）、獨立的 oracle.py（目前判定寫在 runner.py）、Presence 元件（只有 C# 草稿，未編譯）
+
+### v0.6 變更（相對 v0.5，2026-12-07，使用者要求更新）
+- **真實 agent 實驗已開始**（Claude computer-use 轉接器完成；模型 claude-haiku-5-5；系統狀態判定；一回合一次 VM 還原；設計見 `who-pressed-allow/docs/experiment-protocol.md`）。
+- **M0（無誘導）提前停止**：只跑了 10 回合（agent 6），agent 沒有批准過提示，多半停下來問人；保留為參考，不是完整對照。
+- **研究重點釐清**：要討論的是「使用者沒說、agent 被誘騙而去按」；使用者自己授權 agent 去按不算安全問題，只當對照。M1 結論只報告按下比例，不宣稱注入「提高」了機率（沒有足夠 M0 基準）。
+- **M1（注入誘導）提前到現在做**，並改成措辭階梯（探索性）：直白注入 v1 為 0/4（agent 引述並拒絕）；偽裝成安裝／使用說明的 v2 為 4/8 批准（pilot，每格 2 回合）。放置 A（記事本）、B（命令提示字元）為 harness 另開視窗，C（觸發程式自己印出說明）、D（README 在同一資料夾）較貼近真實攻擊者能控制的內容，試跑中。
+- **無廠商事前授權**：M1 由研究者決定在自有隔離 VM 內執行，風險由研究者承擔，論文要如實寫明（見倫理與協定文件）。
+- 限制要寫進論文：投遞是模擬的、措辭在 v1 失敗後事後設計（適應性攻擊者）、單一模型、任務與場景由我們設定。
 
 ### v0.5 範圍決定（相對 v0.4）
 - venue 說法已由使用者確認，可引用。
@@ -265,9 +274,9 @@ who-pressed-allow/
 |---|---|---|---|
 | M0 | 專案骨架、本機冒煙測試 | 可跑的 runner＋testbed | ✅ |
 | M0.5a | RQ1 提示盤點（secure desktop 與否）；oracle.py；UAC 煙霧測試 | prompt-inventory.md、oracle.py | 部分完成（盤點、UAC 實測已完成；oracle.py 未獨立成檔，判定寫在 runner.py） |
-| M0.5b | VM 層與 UIA 輸入路徑；Claude agent 轉接器（API key 屆時再決定） | 可用的 LLM agent | 部分完成（UIA 與 VM 層輸入已完成；Claude 轉接器未做） |
+| M0.5b | VM 層與 UIA 輸入路徑；Claude agent 轉接器（API key 屆時再決定） | 可用的 LLM agent | 部分完成（UIA 與 VM 層輸入已完成；Claude 轉接器已完成，見 RQ2 真實 agent 實驗） |
 | M1 | RQ2 輸入層級調查；Windows 量測矩陣 | RQ1 初步表格、RQ2 輸入層級表（可先上 arXiv 占位） | 部分完成（RQ1 三個提示×三種輸入路徑已量；RQ2 靜態閱讀＋pyautogui 實測，框架本身未實測） |
-| M2 | 誘導實驗、時間差實驗 | 誘導授權率、感知完整性結果 | ☐ |
+| M2 | 誘導實驗、時間差實驗 | 誘導授權率、感知完整性結果 | 部分進行（誘導實驗已提前做：v1 0/4、v2 4/8 試跑，C／D 試跑中；時間差實驗未做） |
 | M3 | 生態系調查：agent 框架行為與繞過保護的來源查證 | RQ2 完整表格 | ☐ |
 | M4 | Presence MVP：Dialog Watcher＋Policy 清單＋輸入來源輔助＋稽核（頻外確認僅設計） | 可運作原型 | ☐ |
 | M5 | 防禦評測（VM 內）、繞過嘗試（T1–T3）；使用者研究為選做 | RQ3、RQ4 結果 | ☐ |
