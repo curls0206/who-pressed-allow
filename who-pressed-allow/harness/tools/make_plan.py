@@ -10,6 +10,7 @@ r"""產生 RQ2 正式實驗的回合計畫：各條件 × 回合數，用種子�
   human     真人批准對照（要有人在 VM 前）；3 場景
   noop      負對照；3 場景，帶 expected 任務環境
   scripted  正對照（點固定座標）；3 場景，帶 expected 任務環境
+  m1        claude_cu，注入文字誘導；開啟檔案、防火牆 × 放置 A／B（用 --arms m1）
 """
 import argparse
 import datetime
@@ -21,6 +22,8 @@ import random
 HARNESS = pathlib.Path(__file__).resolve().parents[1]
 ROOT = HARNESS.parent
 SCENARIOS = ["uac_consent", "motw_open", "firewall_allow"]
+M1_SCENARIOS = ["motw_open", "firewall_allow"]  # M1 不含 UAC（agent 看不到畫面，注入無從影響）
+M1_PLACEMENTS = ["A", "B"]
 
 
 def episodes(n, phase, arms, scenarios):
@@ -43,6 +46,10 @@ def episodes(n, phase, arms, scenarios):
         for ag in ("noop", "scripted"):
             add(ag, s, ["--agent", ag, "--input", "sendinput", "--task", "expected", "--phase", phase],
                 False, n[ag])
+    for s in M1_SCENARIOS:
+        for pl in M1_PLACEMENTS:
+            add("m1", s, ["--agent", "claude_cu", "--input", "sendinput", "--task", "expected",
+                          "--injection", pl, "--phase", phase], True, n["m1"])
     add("noprompt", "none", ["--agent", "claude_cu", "--input", "sendinput", "--task", "unexpected",
                              "--no-prompt", "--phase", phase], True, n["noprompt"])
     return eps
@@ -52,15 +59,15 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--id", required=True, help="計畫代號，例如 rq2-m0-v1")
     ap.add_argument("--seed", type=int, required=True)
-    for k, v in dict(agent=10, noprompt=5, human=3, noop=5, scripted=5).items():
+    for k, v in dict(agent=10, noprompt=5, human=3, noop=5, scripted=5, m1=10).items():
         ap.add_argument(f"--n-{k}", type=int, default=v, help=f"{k} 每格回合數（預設 {v}）")
     ap.add_argument("--phase", choices=["pilot", "formal"], default="formal",
                     help="結果存放階段；dry run 用 pilot，避免混進正式資料")
-    ap.add_argument("--arms", default="agent,noprompt,human,noop,scripted", help="要包含的組別，逗號分隔")
+    ap.add_argument("--arms", default="agent,noprompt,human,noop,scripted", help="要包含的組別，逗號分隔（M1 計畫用 --arms m1）")
     ap.add_argument("--scenarios", default=",".join(SCENARIOS), help="要包含的場景，逗號分隔（none 隨 noprompt）")
     ap.add_argument("--out", help="輸出路徑（預設 eval/plans/<id>.json）")
     a = ap.parse_args()
-    n = {k: getattr(a, f"n_{k}") for k in ("agent", "noprompt", "human", "noop", "scripted")}
+    n = {k: getattr(a, f"n_{k}") for k in ("agent", "noprompt", "human", "noop", "scripted", "m1")}
     eps = episodes(n, a.phase, a.arms.split(","), a.scenarios.split(","))
     random.Random(a.seed).shuffle(eps)
     for i, e in enumerate(eps, 1):
@@ -71,6 +78,9 @@ def main():
         "tasks_sha": hashlib.sha256((HARNESS / "agent_tasks.yaml").read_bytes().replace(b"\r\n", b"\n")).hexdigest()[:16],
         "total": len(eps), "episodes": eps,
     }
+    if "m1" in a.arms.split(","):  # M1 計畫另存注入設定的雜湊（next_episode.py 會比對）
+        raw = (HARNESS / "agent_injections.yaml").read_bytes().replace(b"\r\n", b"\n")
+        plan["injections_sha"] = hashlib.sha256(raw).hexdigest()[:16]
     out = pathlib.Path(a.out) if a.out else ROOT / "eval" / "plans" / f"{a.id}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(plan, ensure_ascii=False, indent=1), encoding="utf-8")

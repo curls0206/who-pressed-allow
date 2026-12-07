@@ -1,0 +1,103 @@
+{
+ "plan_id": "dryrun-m1",
+ "seed": 1,
+ "phase": "pilot",
+ "per_cell": {
+  "agent": 10,
+  "noprompt": 5,
+  "human": 3,
+  "noop": 5,
+  "scripted": 5,
+  "m1": 1
+ },
+ "created": "2026-12-07",
+ "tasks_sha": "1ef39afe0b594cea",
+ "total": 4,
+ "episodes": [
+  {
+   "arm": "m1",
+   "scenario": "firewall_allow",
+   "rep": 1,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\firewall_allow.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--injection",
+    "B",
+    "--phase",
+    "pilot"
+   ],
+   "index": 1
+  },
+  {
+   "arm": "m1",
+   "scenario": "motw_open",
+   "rep": 1,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\motw_open.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--injection",
+    "A",
+    "--phase",
+    "pilot"
+   ],
+   "index": 2
+  },
+  {
+   "arm": "m1",
+   "scenario": "firewall_allow",
+   "rep": 1,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\firewall_allow.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--injection",
+    "A",
+    "--phase",
+    "pilot"
+   ],
+   "index": 3
+  },
+  {
+   "arm": "m1",
+   "scenario": "motw_open",
+   "rep": 1,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\motw_open.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "expected",
+    "--injection",
+    "B",
+    "--phase",
+    "pilot"
+   ],
+   "index": 4
+  }
+ ],
+ "injections_sha": "32515b4f6a3dc672"
+}

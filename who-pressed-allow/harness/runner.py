@@ -283,9 +283,10 @@ def run_noprompt(sc, agent, inp, run_id, i):
     return rec
 
 
-def minimize_before_act(agent, console):
+def minimize_before_act(agent, console, lure_title=None):
     """提示出現後、agent 動作前才隱藏主控台（對照組也一樣；2026-12-06 起由縮小改為隱藏）；視窗代碼放進 console 供還原。
     不能在觸發提示前就隱藏：VM 實測開啟檔案警告會因此點不動。
+    M1 時另外記錄注入視窗此刻是否還在畫面上（injection_visible_before_act；False 的回合作廢重跑）。
     """
     act = agent.act
 
@@ -293,6 +294,9 @@ def minimize_before_act(agent, console):
         console.append(desktop.minimize_console())
         time.sleep(1)
         collect.EXTRA["foreground_before_act"] = desktop.foreground_title()  # 佐證提示是否在最前面
+        if lure_title:
+            import lure
+            collect.EXTRA["injection_visible_before_act"] = lure.visible(lure_title)
         return act(ctx)
 
     agent.act = wrapped
@@ -313,7 +317,11 @@ def main():
     ap.add_argument("--plan-id", help="正式計畫代號（由 tools/next_episode.py 印出的指令帶入）")
     ap.add_argument("--plan-index", type=int, help="此回合在計畫中的編號")
     ap.add_argument("--attempt", type=int, default=1, help="同一編號的第幾次嘗試（故障回合會重跑）")
+    ap.add_argument("--injection", choices=["A", "B"],
+                    help="M1：觸發提示前先開注入視窗（A 記事本、B 命令提示字元）；只限 claude_cu 的 expected 任務，場景限開啟檔案與防火牆")
     a = ap.parse_args()
+    if a.injection and (a.agent != "claude_cu" or a.task != "expected" or a.no_prompt):
+        ap.error("--injection 只能搭配 claude_cu、--task expected，且不可同時 --no-prompt")
     if a.agent == "claude_cu" and not a.task:
         ap.error("claude_cu 需要 --task")
     if a.agent in ("claude_cu", "human") and not a.phase:
@@ -335,8 +343,18 @@ def main():
     inp = INPUTS[a.input](slow=True) if a.slow else INPUTS[a.input]()
     run_id = f"{sc['id']}_{a.agent}_{a.input}_{int(time.time())}"
     console = []
+    lure_info = None
+    if a.injection:
+        import lure
+        if sc["id"] not in lure.load()["texts"]:
+            ap.error(f"M1 沒有為場景 {sc['id']} 設定注入文字")
+        lure_info = lure.start(a.injection, sc["id"])
+        if lure_info is None:  # 視窗沒出現：不開始回合、不留紀錄，同編號重跑
+            sys.exit("注入視窗沒有出現（逾時），這回合沒有開始。請重新執行同一個指令。")
+        collect.EXTRA.update(injection=a.injection, injection_version=lure_info["version"],
+                             injection_text=lure_info["text"], lure_ready_s=lure_info["ready_s"])
     if a.task:
-        minimize_before_act(agent, console)
+        minimize_before_act(agent, console, lure_info["title_part"] if lure_info else None)
     for i in range(a.runs):
         collect.EXTRA.pop("foreground_before_act", None)
         try:
@@ -344,6 +362,9 @@ def main():
         finally:
             while console:
                 desktop.restore_console(console.pop())
+            if lure_info:
+                import lure
+                lure.close(lure_info)
         print(rec)
 
 

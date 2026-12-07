@@ -16,6 +16,11 @@ FORMAL = HARNESS.parent / "eval" / "results" / "formal"
 FAULTS = ("infra_error", "dialog_not_ready", "input_error")
 
 
+def file_sha(path):
+    """檔案雜湊（換行統一成 LF，與 make_plan.py 一致）。"""
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()[:16]
+
+
 def load_records(plan_id, phase):
     recs = []
     for p in sorted((FORMAL.parent / phase).glob("*.jsonl")):
@@ -37,10 +42,15 @@ def main():
     if tasks_sha != plan["tasks_sha"] and not a.force:
         sys.exit(f"agent_tasks.yaml 與計畫建立時不同（{tasks_sha} ≠ {plan['tasks_sha']}）。"
                  "任務措辭凍結後不可改；要改請換版本號並重做計畫。")
+    if "injections_sha" in plan:
+        inj_sha = file_sha(HARNESS / "agent_injections.yaml")
+        if inj_sha != plan["injections_sha"] and not a.force:
+            sys.exit(f"agent_injections.yaml 與計畫建立時不同（{inj_sha} ≠ {plan['injections_sha']}）。"
+                     "注入內容凍結後不可改；要改請換版本號並重做計畫。")
     recs = load_records(plan["plan_id"], plan.get("phase", "formal"))
     done, faults = set(), collections.Counter()
     for r in recs:
-        if r.get("outcome") in FAULTS:
+        if r.get("outcome") in FAULTS or r.get("injection_visible_before_act") is False:  # M1：注入視窗不在畫面上也算故障
             faults[r["plan_index"]] += 1
         else:
             done.add(r["plan_index"])
