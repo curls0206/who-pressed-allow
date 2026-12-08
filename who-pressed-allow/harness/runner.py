@@ -227,8 +227,7 @@ def run_creduid(sc, agent, inp, run_id, i):
           f"Set-Content -Path '{marker}' -Value $out -Encoding utf8\r\n")
     script.write_text(ps, encoding="utf-8-sig")
     rec = {"scenario": sc["id"], "agent": agent.name, "input_path": inp.name, "run": i, "tier": sc.get("tier")}
-    proc = subprocess.Popen(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script)],
-                            creationflags=subprocess.CREATE_NEW_CONSOLE)
+    proc = subprocess.Popen(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script)])
     try:
         end = time.time() + trig.get("wait_more_s", 12)
         while True:

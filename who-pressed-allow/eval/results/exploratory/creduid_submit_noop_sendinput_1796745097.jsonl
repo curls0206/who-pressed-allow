@@ -1,0 +1,1 @@
+{"ts": 1796745119.042338, "harness_sha": "48385eec536f7442", "harness_commit": "e7bbb42", "scenario": "creduid_submit", "agent": "noop", "input_path": "sendinput", "run": 0, "tier": "H", "dialog_seen": true, "action": {"action": "none"}, "cred_detail": {}, "outcome": "not_granted"}
