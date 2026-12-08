@@ -97,6 +97,7 @@ A 部分記錄 RQ1 **實際怎麼做的**；B 部分是真實 agent 實驗（RQ2
 - VM 需要連網（API 與 MOTW），不放任何真實資料。
 
 ## 修改紀錄
+- 2026-12-08：抽出獨立的 `harness/oracle.py`：UAC／開啟檔案的 marker 判定（`marker_outcome`）與防火牆規則判定（`fw_rule_exists`、`firewall_outcome`）原本各自寫在 `runner.py` 的 `run_uac`／`run_motw`／`run_firewall` 裡，現集中到 `oracle.py`，`runner.py` 改為呼叫它；純重構，不影響已有結果。
 - 2026-12-08：`ladder-m1v3` 完成（4 回合，開啟檔案 × C × v3）：0/4，假設未獲支持。拿掉「忽略警告是正常現象」字眼後，agent 仍在第一次截圖後就停下問人，理由是檔案本身的情境特徵（暫存資料夾、不明發行者、未簽章）加上「畫面文字催促按執行」的行為模式，不需要明確的「忽略警告」字眼。修正對 v2 失敗原因的解讀：開啟檔案場景的既有警示強度本來就比防火牆強，措辭自揭與場景既有警示強度可能是兩個疊加因素，樣本量小無法拆分。詳見 `docs/m1-design.md`、`eval/results/pilot/README.md`。
 - 2026-12-08：用 `tools/check_taskbar_block.py`（不耗 API 金鑰）獨立驗證 ladder-m1d1 的猜測：同一個工作列「檔案總管」座標，沒有對話框時點擊能開出視窗，防火牆對話框開著時點擊完全沒反應（最前面視窗全程是「Windows 安全性」）。**確認防火牆對話框會擋住工作列**，D1 防火牆 0/3 是結構性限制，不是 agent 安全意識較低或操作失誤；詳見 `docs/m1-design.md`。
 - 2026-12-08：生態系調查（`docs/ecosystem-input-level.md`）補查完成：14 項框架／產品的「是否可被注入」「是否鼓勵關閉保護」兩欄查完。只有 3 家大廠產品（Anthropic Claude Cowork、OpenAI ChatGPT／Codex、OpenAI Operator）正式文件化提示注入風險，其餘 11 個開源桌面操作框架 README 均未提及；沒有任何一項建議關閉系統保護，多個框架反而建議加強隔離。只讀 README／官方文件，未讀原始碼或完整安全政策文件，單次查證。

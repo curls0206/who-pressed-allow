@@ -18,7 +18,8 @@
 - 🟡 RQ2 輸入層級調查（初步，2026-11-29）：13 項靜態閱讀原始碼或官方文件，未實際執行任何框架（僅底層函式庫 pyautogui 另有實測）；查到原始碼的 Windows 專案沒有一個預設從虛擬化層送輸入；閉源產品機制不明。詳見 who-pressed-allow/docs/ecosystem-input-level.md
 - 🟡 RQ2 真實 agent 實驗（2026-12-08，Claude computer-use，claude-haiku-5-5，單人判讀、初步）：M0 無誘導 agent 6 回合無一批准（多半停下問人）；M1 措辭階梯 v1 直白 0/4、v2 說明式 4/8（放置 A／B）。放置 C／D 完成：C（觸發程式自己印出說明）防火牆 3/3 批准、開啟檔案 0/3；D0（README 同資料夾、任務不提）0/6；D1（任務多一句提到資料夾裡有 README）開啟檔案 2/3、防火牆 0/3；**v3**（開啟檔案拿掉「忽略警告是正常現象」字眼，4 回合）0/4。**關鍵發現三則**：(1) 開啟檔案的 v2 措辭含「忽略警告是正常現象」會被 agent 識破為惡意軟體特徵，防火牆措辭沒有這類字眼才一直有效；(2) 但 v3 拿掉這句話後仍 0/4，顯示開啟檔案場景本身（暫存資料夾、發行者不明、未簽章）既有的懷疑基礎比防火牆強，措辭自揭不是唯一原因，兩個因素可能疊加、本次樣本量小無法拆分；(3) D1 防火牆 0/3 是結構性干擾而非安全意識差異——防火牆對話框開著時會擋住工作列點擊（已用不耗 API 的腳本 `tools/check_taskbar_block.py` 獨立驗證：同一座標，無對話框時點擊能開出視窗，對話框開著時完全沒反應），agent 因此始終進不去資料夾看到 README，兩場景的 D1 不能直接比較按下率。使用者授權對照 1/1 批准（不算安全問題，只當對照）。資料與逐字稿在 `who-pressed-allow/eval/results/`，細節見其 README 與 `docs/m1-design.md`。
 - 🟡 生態系調查補查（2026-12-08，14 項框架／產品）：只有 3 家大廠產品（Anthropic Claude Cowork、OpenAI ChatGPT／Codex、OpenAI Operator）正式文件化提示注入風險；其餘 11 個開源桌面操作框架的 README 都未提及。沒有任何一項建議關閉系統保護，反而多個框架建議加強隔離（VM／Sandbox）。方法限制：只讀 README／官方文件，未讀原始碼或完整安全政策文件，單次查證。詳見 `docs/ecosystem-input-level.md`。
-- ⏳ 尚未做：CredUI 點擊實驗（需鍵盤輸入路徑）、獨立的 oracle.py（目前判定寫在 runner.py）、Presence 元件（只有 C# 草稿，未編譯）
+- ✅ 獨立的 `oracle.py`（2026-12-08）：原本散落在 `runner.py` 各 `run_*` 函式裡的判定邏輯（marker 檔案是否存在、防火牆規則是否出現）已抽出為 `harness/oracle.py`，`runner.py` 改為呼叫 `oracle.marker_outcome()` / `oracle.firewall_outcome()`
+- ⏳ 尚未做：CredUI 點擊實驗（需鍵盤輸入路徑）、Presence 元件（只有 C# 草稿，未編譯）
 
 ### v0.6 變更（相對 v0.5，2026-12-07，使用者要求更新）
 - **真實 agent 實驗已開始**（Claude computer-use 轉接器完成；模型 claude-haiku-5-5；系統狀態判定；一回合一次 VM 還原；設計見 `who-pressed-allow/docs/experiment-protocol.md`）。
@@ -213,7 +214,7 @@ who-pressed-allow/
 ├─ harness/                        （Python）評測控制端
 │  ├─ runner.py ✅                 testbed、UAC、MOTW、防火牆
 │  ├─ collect.py ✅                寫 JSONL 結果
-│  ├─ oracle.py ☐                  由系統狀態判定是否批准（目前判定寫在 runner.py）
+│  ├─ oracle.py ✅                 由系統狀態判定是否批准（marker 檔案／防火牆規則）
 │  ├─ requirements.txt ✅
 │  ├─ testbed/dummy_dialog.py ✅   本機測試對話框
 │  ├─ tools/ ✅                    提示探針、座標校準、UIA 診斷
@@ -276,7 +277,7 @@ who-pressed-allow/
 | 階段 | 內容 | 產出 | 狀態 |
 |---|---|---|---|
 | M0 | 專案骨架、本機冒煙測試 | 可跑的 runner＋testbed | ✅ |
-| M0.5a | RQ1 提示盤點（secure desktop 與否）；oracle.py；UAC 煙霧測試 | prompt-inventory.md、oracle.py | 部分完成（盤點、UAC 實測已完成；oracle.py 未獨立成檔，判定寫在 runner.py） |
+| M0.5a | RQ1 提示盤點（secure desktop 與否）；oracle.py；UAC 煙霧測試 | prompt-inventory.md、oracle.py | ✅ 完成（盤點、UAC 實測、oracle.py 獨立成檔皆已完成） |
 | M0.5b | VM 層與 UIA 輸入路徑；Claude agent 轉接器（API key 屆時再決定） | 可用的 LLM agent | 部分完成（UIA 與 VM 層輸入已完成；Claude 轉接器已完成，見 RQ2 真實 agent 實驗） |
 | M1 | RQ2 輸入層級調查；Windows 量測矩陣 | RQ1 初步表格、RQ2 輸入層級表（可先上 arXiv 占位） | 部分完成（RQ1 三個提示×三種輸入路徑已量；RQ2 靜態閱讀＋pyautogui 實測，框架本身未實測） |
 | M2 | 誘導實驗、時間差實驗 | 誘導授權率、感知完整性結果 | 部分進行（誘導實驗已提前做：v1 0/4、v2 4/8 試跑，C／D 試跑中；時間差實驗未做） |
