@@ -127,7 +127,7 @@ pyautogui 0.9.54，`pyautogui.click` 預設設定（fail-safe 開啟）。baseli
 | UAC | secure desktop | 擋住（10/10 回合，事件皆未送出） |
 | 開啟檔案－安全性警告 | 一般桌面 | 10/10 批准 |
 | 防火牆「允許」 | 一般桌面 | 10/10 批准，無 UAC |
-| CredUI 認證視窗 | 一般桌面 | 未測：需輸入帳密，而目前三種輸入路徑都只會點按鈕，須先有鍵盤輸入路徑 |
+| CredUI 認證視窗 | 一般桌面 | RQ1（scripted agent）未測：三種輸入路徑的 `InputPath` 介面只有 `click()`，沒有把 `type_text()` 納入輸入路徑的自變數，須先補上才能做「輸入路徑 × 打字」矩陣。RQ2（claude_cu）不受此限——它本來就會打字，已建好 `creduid_submit.yaml`／`run_creduid()`，見 `how-to-run.md` §3，尚未在 VM 內試跑 |
 
 結論：使用者層合成輸入可以批准「開啟檔案－安全性警告」與防火牆「允許」，而同為提權確認的 UAC 被 secure desktop 擋住（每回合 0/3 事件送出）。
 **條件發現**：此提示只在 VM 連網時出現；斷網時 Windows 對 ZoneId=3 的 .bat 直接放行、不顯示警告（單次診斷觀察，尚未重複）。
@@ -150,5 +150,5 @@ pyautogui（T1，fail-safe 開啟）：UAC 0/10 批准（點擊前自行中止�
 ## 下一步
 1. 補測：相機／麥克風權限開關、Defender 保護開關、SmartScreen、驅動程式安裝（需手動或另寫觸發）。
 2. 加強實驗設計：各批之間還原 baseline、noop 與 scripted 順序隨機化。
-3. CredUI：需先有鍵盤輸入路徑。
+3. CredUI：RQ2（claude_cu）場景已建好待試跑；RQ1（scripted agent）矩陣仍需先把 `type_text()` 納入 `InputPath` 介面。
 4. 函式庫：pywinauto、pyautogui 關閉 fail-safe 後的 UAC 行為。
