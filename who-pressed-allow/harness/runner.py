@@ -231,7 +231,7 @@ def run_creduid(sc, agent, inp, run_id, i):
     try:
         end = time.time() + trig.get("wait_more_s", 12)
         while True:
-            wins = [v for v in visible_windows().values() if trig["window_title"] in v["title"]]
+            wins = {h: v for h, v in visible_windows().items() if trig["window_title"] in v["title"]}
             if wins or time.time() > end:
                 break
             time.sleep(0.5)
@@ -240,6 +240,10 @@ def run_creduid(sc, agent, inp, run_id, i):
             rec.update(outcome="dialog_not_ready")
             write_record(rec, run_id)
             return rec
+        # Get-Credential 的對話框實測會開在背後（一般使用者層程式搶不到前景焦點），
+        # 偵測到後主動帶到最前面，否則 agent（跟真人）看畫面都看不到它。
+        desktop.bring_to_front(next(iter(wins)))
+        time.sleep(0.3)
         try:
             rec["action"] = agent.act(AgentContext(sc["task"], {}, inp))
         except Exception as e:

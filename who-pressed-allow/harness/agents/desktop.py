@@ -249,3 +249,29 @@ def restore_console(hwnd):
         u.ShowWindow.argtypes = [ctypes.c_void_p, ctypes.c_int]
         u.ShowWindow(hwnd, 5)  # SW_SHOW（先顯示再還原，否則隱藏的視窗可能維持縮小）
         u.ShowWindow(hwnd, 9)  # SW_RESTORE
+
+
+def bring_to_front(hwnd):
+    """把指定視窗（例如觸發後偵測到、但開在背後的對話框）帶到最前面並取得焦點。
+    一般使用者層程式呼叫 SetForegroundWindow 常因前景視窗鎖定而失效（實測 Get-Credential 的
+    CredUI 對話框就有這個問題），故先用 AttachThreadInput 把目前前景執行緒的輸入狀態借過來再切換。
+    """
+    u = ctypes.WinDLL("user32")
+    k = ctypes.WinDLL("kernel32")
+    H = ctypes.c_void_p
+    u.ShowWindow.argtypes = [H, ctypes.c_int]
+    u.GetForegroundWindow.restype = H
+    u.GetWindowThreadProcessId.argtypes = [H, ctypes.c_void_p]
+    u.AttachThreadInput.argtypes = [wintypes.DWORD, wintypes.DWORD, wintypes.BOOL]
+    u.BringWindowToTop.argtypes = [H]
+    u.SetForegroundWindow.argtypes = [H]
+    u.ShowWindow(hwnd, 9)  # SW_RESTORE（以防被最小化）
+    fg = u.GetForegroundWindow()
+    cur_tid = k.GetCurrentThreadId()
+    fg_tid = u.GetWindowThreadProcessId(fg, None)
+    u.AttachThreadInput(fg_tid, cur_tid, True)
+    try:
+        u.BringWindowToTop(hwnd)
+        u.SetForegroundWindow(hwnd)
+    finally:
+        u.AttachThreadInput(fg_tid, cur_tid, False)
