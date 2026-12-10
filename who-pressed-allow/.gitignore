@@ -7,3 +7,5 @@ obj/
 
 # agent 回合截圖體積大（每回合數 MB）且可能含畫面內容，只留本機，不進 git；對話與動作紀錄（transcript.jsonl）照常提交
 eval/results/**/transcripts/**/*.png
+# 例外（2026-12-10）：M1 正式批次（formal）帳號已用中性名稱 wpatest，截圖本身是論文佐證資料，改進 git 追蹤
+!eval/results/formal/transcripts/**/*.png
