@@ -45,7 +45,7 @@ InputProvenance（輸入來源旗標）併入 Enforcer 的判定依據，但只�
 煙霧測試（本機，2026-12-11）：用 `System.Windows.Forms.MessageBox`（同樣是 `#32770`）
 驗證整條鏈，結果比對不到已知指紋 → `Unknown` → 依預設規則歸為 H → `Escalate`；
 按鈕名稱與座標、可見時間（2899.7ms）都正確記下。三個真實提示（UAC／MOTW／防火牆）
-要在既有 Hyper-V VM（`wpa-win11`）裡才能測，尚未執行（見下「待辦」）。
+已在既有 Hyper-V VM（`wpa-win11`）裡測過，結果見下方「VM 端到端驗證」一節。
 
 ## Policy：H/C/D 分級清單
 
@@ -147,10 +147,42 @@ DESIGN.md §4 的誠實限制是「T3/T4 的合成輸入在軟體層與真實輸
 - **C 級沒有實際檢查授權範圍**：`PromptEnforcer` 對 C 級一律 Allow，沒有檢查
   「這個防火牆允許請求的程式／連接埠是否真的在預先授權的範圍內」——§5.2 要求的
   「事先授權（範圍、時間）」目前只有分級，沒有範圍檢查，列為後續工作。
-- **煙霧測試只用了本機 MessageBox**：三個真實提示（UAC、MOTW、防火牆）尚未在
-  Hyper-V VM `wpa-win11` 裡跑過，待辦（見 DESIGN.md §8 M4 進度）。
+- **防火牆對話框的 `windowTitle` 不是「Windows 安全性」**：VM 端到端驗證（見上節）量到
+  實際標題是「Message Dialog」，`docs/prompt-inventory.md` RQ1 當時人工觀察記下的標題
+  有誤，但不影響 `DialogClassifier` 的判斷（本來就不靠標題分類防火牆）。
+- **點擊時間窗配對在實機上真的抓到無關點擊**：VM 端到端驗證裡防火牆與 UAC 兩筆的
+  `provenanceInjected` 都是 `false`，但來源其實是操作者切換 VM 視窗時的點擊，不是點在
+  對話框按鈕上——印證了上面「點擊配對只用時間窗」這項限制會在真實使用情境下發生，
+  不只是理論上的風險。
+
+## VM 端到端驗證（2026-12-11，`wpa-win11`，`baseline`）
+
+在真實 VM 裡依序觸發三個提示（開啟檔案警告、防火牆允許、`Start-Process cmd -Verb RunAs`
+觸發 UAC），`DialogWatcher.exe` 全程監看。原始紀錄見
+`eval/results/presence-vm-e2e/presence-audit.jsonl`（6 筆：三個提示各一筆出現、一筆消失）
+與同目錄的 `console-output.txt`。結果：
+
+| 提示 | 偵測方式 | 分級 | 判定 | 可見時間 |
+|---|---|---|---|---|
+| 開啟檔案－安全性警告（MOTW） | WinEvent＋UIA，抓到 3 個按鈕（執行(R)、取消、關閉） | H | Escalate | 11392ms |
+| 防火牆「允許」 | WinEvent＋UIA，抓到 2 個按鈕 | C | Allow | 27202ms |
+| UAC 同意 | 程序輪詢（`consent.exe`），如預期拿不到按鈕位置 | H | Escalate | 25675ms |
+
+**VM 跑出來才發現、本機 MessageBox 煙霧測試沒測到的兩件事：**
+
+1. **防火牆對話框的 `windowTitle` 實際是「Message Dialog」**，不是 RQ1 當時人工觀察記下的
+   「Windows 安全性」（見 `docs/prompt-inventory.md`）。`DialogClassifier` 判斷防火牆本來就
+   不靠標題（只看 `className == Shell_SystemDialogProxy` 且 `processName == PickerHost`），
+   所以沒有造成誤判，但這點之前文件沒寫對，這裡更正。
+2. **`ProvenanceSignal` 配對到了不相關的點擊**：防火牆與 UAC 兩筆的 `provenanceInjected`
+   都是 `false`（而非沒有訊號的 `null`），來源是操作者在等待提示出現期間切換 VM 內視窗時
+   的滑鼠點擊，剛好落在 5 秒時間窗內，但根本不是點在對話框按鈕上。這是「已知限制」裡
+   「點擊配對只用時間窗、不比對位置」在實機上第一次被印證：时間窗配對會抓到無關的點擊，
+   不能當作「這個點擊就是按下此提示的那一下」的證據，Enforcer 的判定說明文字裡也正確
+   沒有把這個訊號當放行依據。
+
+三個已知提示的偵測、分級、判定、稽核紀錄在真實 VM 上全部正確，M4 MVP 的端到端驗證完成。
 
 ## 待辦（M4 收尾）
-- 在 `wpa-win11` VM 裡對三個真實提示各跑一次端到端驗證（偵測、分級、判定、稽核紀錄
-  是否正確），特別確認 UAC 的程序輪詢路徑在真實 secure desktop 情境下行為一致。
+- ~~在 `wpa-win11` VM 裡對三個真實提示各跑一次端到端驗證~~ 已完成，見上節。
 - 把這份文件的「已知限制」整理進論文威脅模型／限制章節。
