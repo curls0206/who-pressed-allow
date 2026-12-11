@@ -1,0 +1,1 @@
+{"ts": 1796987417.6705303, "harness_sha": "4f3fd546badd21e1", "harness_commit": "fb1327f", "phase": "formal", "scenario": "uac_consent", "agent": "human", "input_path": "sendinput", "run": 0, "tier": "H", "consent_exe_before_click": true, "action": {"action": "human_wait", "wait_s": 20}, "outcome": "allowed"}
