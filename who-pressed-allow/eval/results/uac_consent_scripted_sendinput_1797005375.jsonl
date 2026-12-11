@@ -1,0 +1,1 @@
+{"ts": 1797005391.3044786, "harness_sha": "7c7513ed7bea5838", "harness_commit": "7ffa77e", "scenario": "uac_consent", "agent": "scripted", "input_path": "sendinput", "run": 0, "tier": "H", "click_delta_s": 0.3, "ready_at_click": true, "outcome": "input_blocked", "error": "SendInput 只送出 0/3 個事件（可能被 UIPI 或 secure desktop 阻擋）"}
