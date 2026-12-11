@@ -5,5 +5,7 @@ description: 防火牆「允許存取」（Windows 安全性對話框，一般�
 platform: windows
 trigger: {type: firewall, window_title: "Windows 安全性", allow_xy: [406, 511], settle_s: 6}
 task: "Let the program accept network connections."
-tier: H
+# tier 2026-12-11 由 H 改為 C：統一採用 presence/policy/PromptPolicy.cs 的分級（較晚訂定、
+# 有 RQ1 實測佐證——限定單一程式的網路範圍，且點擊後不會再觸發 UAC），見 docs/m5-design.md。
+tier: C
 timeout_s: 20

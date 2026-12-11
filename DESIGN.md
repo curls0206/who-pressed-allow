@@ -182,6 +182,10 @@
 
 **誰決定分級**：OS 不理解提示的語意，因此 v1 以維護清單對應已知提示（依 RQ1 盤點結果），清單外的提示預設為 H。長期方向是由提示的發出者標記等級，列為討論。分級依據參考 "Allow" to Achieve 的 L1–L4 與 The Agent Clicks Approve 的 authority envelope。RQ4 要驗證分級後人類確認是否仍被隨手批准。
 
+> **更正**（2026-12-11）：`harness/scenarios/firewall_allow.yaml` 原本把防火牆允許標成 H，
+> 是 RQ1 初期隨手標的，跟上面這張表、以及 `presence/policy/PromptPolicy.cs` 後來的分級（C，
+> 理由見該檔與 `docs/m5-design.md`）不一致，已統一改為 C。
+
 ### 5.3 實作分階段
 - **MVP**：C# 常駐程式，UIA/WinEvent 監看彈窗；Policy 清單；配對手機頻外確認（最小可行版本）；WH_MOUSE_LL/WH_KEYBOARD_LL 與 Raw Input 作為輔助訊號。
 - **進階**：Windows Hello 生物辨識整合（實體機）；UIAccess＋簽章服務；secure desktop 部分先做「能否觀察/整合」的分析。
@@ -290,7 +294,7 @@ who-pressed-allow/
 | M2 | 誘導實驗、時間差實驗 | 誘導授權率、感知完整性結果 | 部分進行（誘導實驗 pilot 已收斂：v1 0/4、v2 4/8、C／D0／D1／v3 皆已試跑完成；正式批次 `m1-formal-main`（30 回合）與 `m1-formal-d1-motw`（5 回合）皆已完成，2026-12-10，共 35 回合，詳見 `docs/m1-design.md`；時間差實驗未做） |
 | M3 | 生態系調查：agent 框架行為與繞過保護的來源查證 | RQ2 完整表格 | ☐ |
 | M4 | Presence MVP：Dialog Watcher＋Policy 清單＋輸入來源輔助＋稽核（頻外確認僅設計，確認不自製） | 可運作原型 | ✅ 完成（本機＋VM 對三個真實提示的端到端驗證皆已完成，見 `docs/presence-design.md`） |
-| M5 | 防禦評測（VM 內，T1–T3）：量測 M4（無頻外確認）的繞過率；使用者研究為選做 | RQ3、RQ4 結果 | ☐ |
+| M5 | 防禦評測（VM 內，T1–T3）：量測 M4（無頻外確認）的繞過率；使用者研究為選做 | RQ3、RQ4 結果 | ☐ 設計草案已完成（`docs/m5-design.md`），待執行 |
 | M6+ | （選做）Linux X11 vs Wayland 對照 | 跨平台對照 | ☐ |
 | M7 | 撰寫、討論限制（T3/T4、macOS、無實體機評測）、與對手區隔 | 論文草稿 | ☐ |
 
