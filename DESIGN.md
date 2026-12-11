@@ -329,7 +329,7 @@ who-pressed-allow/
   頻外確認」從設計假設變成 M4/M5 的實測結果（純偵測＋分級＋稽核在無頻外確認時繞過率
   可預期趨近 100%）。
 - **T3 主導風險**：若多數 agent 跑在 VM 或遠端，偵測型防禦幾乎無效；這也是防禦主軸改為頻外確認的原因。
-- **必讀對手**（2026-12-11 已補讀全文並確認差異，見 `docs/related-work.md` 第一節）：Temporal UI State Inconsistency in Desktop GUI Agents: Formalizing and Defending Against TOCTOU Attacks on Computer-Use Agents（arXiv 2604.18860）。結論：差異仍站得住——它三種攻擊全是攻擊者自製的假覆蓋層（Ubuntu/OSWorld），論文自己承認沒測真實系統安全提示；我們規劃的 `timing_gap.yaml`（截圖後、點擊前彈出*真實*提示，不需攻擊者偽造畫面）是互補而非重複的風險模型，可以繼續做。額外發現：它的防禦 PUSV 對不改變畫面的繞過（DOM 注入）幾乎失效，與我們 M4/M5「偵測型防禦有結構性上限」的結論可互相佐證。
+- **必讀對手**（2026-12-11 已補讀全文並確認差異，見 `docs/related-work.md` 第一節）：Temporal UI State Inconsistency in Desktop GUI Agents: Formalizing and Defending Against TOCTOU Attacks on Computer-Use Agents（arXiv 2604.18860）。結論：差異仍站得住——它三種攻擊全是攻擊者自製的假覆蓋層（Ubuntu/OSWorld），論文自己承認沒測真實系統安全提示；我們的 M2 時間差實驗（截圖後、點擊前彈出*真實*提示，不需攻擊者偽造畫面）是互補而非重複的風險模型，已於 2026-12-12 執行完成，結果見 `docs/m2-timing-gap-design.md`。額外發現：它的防禦 PUSV 對不改變畫面的繞過（DOM 注入）幾乎失效，與我們 M4/M5「偵測型防禦有結構性上限」的結論可互相佐證。
 - **Windows 內建 agent 功能**：Microsoft 近期是否推出 agent 專用工作區或帳號之類的設計，待查證原始文件；若存在，即為防禦設計最直接的比較對象。
 - UAC 的 secure desktop 對使用者層程式不可見，攔截可能受限；需先實測能做到哪一層。
 - 各 agent 平台的使用條款與費用，實驗前確認。
