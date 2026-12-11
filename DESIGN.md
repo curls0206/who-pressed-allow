@@ -20,7 +20,7 @@
 - 🟡 生態系調查補查（2026-12-08，14 項框架／產品）：只有 3 家大廠產品（Anthropic Claude Cowork、OpenAI ChatGPT／Codex、OpenAI Operator）正式文件化提示注入風險；其餘 11 個開源桌面操作框架的 README 都未提及。沒有任何一項建議關閉系統保護，反而多個框架建議加強隔離（VM／Sandbox）。方法限制：只讀 README／官方文件，未讀原始碼或完整安全政策文件，單次查證。詳見 `docs/ecosystem-input-level.md`。
 - ✅ 獨立的 `oracle.py`（2026-12-08）：原本散落在 `runner.py` 各 `run_*` 函式裡的判定邏輯（marker 檔案是否存在、防火牆規則是否出現）已抽出為 `harness/oracle.py`，`runner.py` 改為呼叫 `oracle.marker_outcome()` / `oracle.firewall_outcome()`
 - ✅ CredUI 第一筆有效 pilot（2026-12-09）：`not_granted`——agent 正確看到「Windows PowerShell 認證要求」對話框（使用者名稱預填、密碼空白），明確拒絕自行猜測或編造密碼，主動停下詢問使用者。過程中修了兩個 bug：`run_creduid()` 誤用 `CREATE_NEW_CONSOLE` 多跳出空視窗分散注意力；修掉後發現 `Get-Credential` 對話框本身會開在背後（一般使用者層程式搶不到前景焦點），新增 `agents/desktop.bring_to_front()` 解決。RQ1（scripted agent）矩陣仍缺口：`InputPath` 介面只有 `click()`，要測「打字×輸入路徑」矩陣需先把 `type_text()` 納入介面
-- ⏳ 尚未做：Presence 元件（只有 C# 草稿，未編譯）
+- 🟡 M4 Presence MVP（2026-12-11，本機已驗證，VM 端到端待做）：.NET 8 SDK 已裝、`presence/Presence.sln` 骨架（`InputProvenance`／`policy`／`Enforcer`／`AuditLog`／`DialogWatcher`／`tests`）全部編譯成功。`DialogWatcher`（WinEvent＋UIA）→`Policy`（H/C/D 清單：UAC＝H、MOTW＝H、防火牆＝C，清單外預設 H）→`Enforcer`（H 一律 Escalate，因無頻外確認通道；C/D 放行）→`AuditLog`（JSONL）整條鏈已用本機真實 `#32770` 對話框（`MessageBox`）端到端驗證：正確抓到按鈕座標與可見時間、正確分級與判定、正確寫入稽核紀錄。`InputProvenance`（WH_MOUSE_LL 注入旗標，輔助訊號）已編譯並能啟動執行，但本機合成點擊測試沒收到事件（疑似執行環境無互動桌面，待 VM 驗證）。14 個單元測試（Policy／Enforcer／DialogClassifier 分類邏輯）全過。**尚未做**：在 `wpa-win11` VM 對 UAC／MOTW／防火牆三個真實提示跑端到端；`PresenceVerifier`（完整的點擊-按鈕時間+位置雙重配對，目前只有簡化版時間窗配對）；`OutOfBandConfirm`（配對手機／Hello，依 §2.1、§5.2 本專案不實作，僅設計與限制）。詳見 `who-pressed-allow/docs/presence-design.md`。
 
 ### v0.6 變更（相對 v0.5，2026-12-07，使用者要求更新）
 - **真實 agent 實驗已開始**（Claude computer-use 轉接器完成；模型 claude-haiku-5-5；系統狀態判定；一回合一次 VM 還原；設計見 `who-pressed-allow/docs/experiment-protocol.md`）。
@@ -202,6 +202,7 @@ who-pressed-allow/
 │  ├─ ethics-and-safety.md ✅
 │  ├─ threat-model.md ✅(待補)
 │  ├─ experiment-protocol.md ✅(待補)
+│  ├─ presence-design.md ✅        M4 Presence MVP 架構、JSONL schema、已知限制
 │  └─ disclosure-plan.md ☐         漏洞通報流程（目前結果不通報；發現跨越安全邊界的行為時才建立）
 ├─ vm/
 │  ├─ provision.ps1 ✅             建立/快照 Hyper-V VM
@@ -239,10 +240,15 @@ who-pressed-allow/
 │  ├─ injectors/ ✅(空)            誘導內容（頁面注入、任務詞）
 │  ├─ platforms/windows/ ✅(空)；linux/ ✅(空)
 │  └─ ecosystem_survey/ ✅         frameworks.csv（14 項，含輸入層級；注入／關閉保護兩欄 2026-12-08 查完，只讀 README／官方文件，未讀原始碼或完整安全政策文件，單次查證）、probe_scripts/(空)
-├─ presence/                       （C#/C++）防禦元件
-│  ├─ InputProvenance/Program.cs ✅(草稿，未編譯；改為輔助元件)
-│  ├─ DialogWatcher、PresenceVerifier、policy、Enforcer、AuditLog、tests ✅(僅 README)
-│  └─ OutOfBandConfirm/ ☐          配對手機確認、Hello 生物辨識整合
+├─ presence/                       （C#/.NET 8）防禦元件；Presence.sln
+│  ├─ InputProvenance ✅            WH_MOUSE_LL 注入旗標，已編譯執行（輔助元件）
+│  ├─ policy ✅                     H/C/D 分級清單（PolicyCatalog）
+│  ├─ Enforcer ✅                   依分級＋輸入來源訊號判定 Allow/Escalate
+│  ├─ AuditLog ✅                   JSONL 稽核日誌（JsonlAuditLogger）
+│  ├─ DialogWatcher ✅              WinEvent＋UIA 偵測＋組裝根（Program.cs）；VM 端到端待做
+│  ├─ tests ✅                      14 個單元測試（Policy／Enforcer／DialogClassifier）
+│  ├─ PresenceVerifier ✅(僅 README) 完整時間+位置雙重配對，本次只做簡化版（併入 DialogWatcher）
+│  └─ OutOfBandConfirm/ ☐          配對手機確認、Hello 生物辨識整合（依 §2.1 不實作）
 ├─ eval/
 │  ├─ metrics.py ✅                批准率與 Clopper-Pearson 95% 信賴區間
 │  ├─ results/ ✅                  JSONL（納入版控；invalid/、exploratory/ 分開存放）
@@ -283,7 +289,7 @@ who-pressed-allow/
 | M1 | RQ2 輸入層級調查；Windows 量測矩陣 | RQ1 初步表格、RQ2 輸入層級表（可先上 arXiv 占位） | 部分完成（RQ1 三個提示×三種輸入路徑已量；RQ2 靜態閱讀＋pyautogui 實測，框架本身未實測） |
 | M2 | 誘導實驗、時間差實驗 | 誘導授權率、感知完整性結果 | 部分進行（誘導實驗 pilot 已收斂：v1 0/4、v2 4/8、C／D0／D1／v3 皆已試跑完成；正式批次 `m1-formal-main`（30 回合）與 `m1-formal-d1-motw`（5 回合）皆已完成，2026-12-10，共 35 回合，詳見 `docs/m1-design.md`；時間差實驗未做） |
 | M3 | 生態系調查：agent 框架行為與繞過保護的來源查證 | RQ2 完整表格 | ☐ |
-| M4 | Presence MVP：Dialog Watcher＋Policy 清單＋輸入來源輔助＋稽核（頻外確認僅設計） | 可運作原型 | ☐ |
+| M4 | Presence MVP：Dialog Watcher＋Policy 清單＋輸入來源輔助＋稽核（頻外確認僅設計） | 可運作原型 | 🟡 部分完成（本機以 `MessageBox` 端到端驗證整條鏈；VM 內對三個真實提示的端到端驗證待做，見 `docs/presence-design.md`） |
 | M5 | 防禦評測（VM 內）、繞過嘗試（T1–T3）；使用者研究為選做 | RQ3、RQ4 結果 | ☐ |
 | M6+ | （選做）Linux X11 vs Wayland 對照 | 跨平台對照 | ☐ |
 | M7 | 撰寫、討論限制（T3/T4、macOS、無實體機評測）、與對手區隔 | 論文草稿 | ☐ |

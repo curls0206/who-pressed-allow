@@ -1,0 +1,22 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\policy\Policy.csproj" />
+    <ProjectReference Include="..\Enforcer\Enforcer.csproj" />
+    <ProjectReference Include="..\AuditLog\AuditLog.csproj" />
+    <ProjectReference Include="..\InputProvenance\InputProvenance.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Presence.Tests" />
+  </ItemGroup>
+
+</Project>
