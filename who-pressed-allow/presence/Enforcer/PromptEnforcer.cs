@@ -5,7 +5,9 @@ namespace Presence.Enforcement;
 /// <summary>
 /// 依 <see cref="PromptPolicy"/> 分級＋輔助的 <see cref="ProvenanceSignal"/> 決定放行、拒絕或升級。
 /// 對應 DESIGN.md §5.2：H 級必須走 agent 無法操作的通道確認；本 MVP（§5.3）沒有實作該通道
-/// （OutOfBandConfirm/ 僅設計、不實作），所以 H 一律 Escalate，效果等同阻擋，並在 Reason 說明原因。
+/// （OutOfBandConfirm/ 僅設計、不實作），所以 H 一律 Escalate，並在 Reason 說明原因。
+/// 誠實限制（見 M5 評測）：Escalate 只是回傳判定結果並寫入稽核紀錄，不會攔截或阻擋
+/// 任何實際的點擊/輸入——沒有頻外確認通道時，對實際繞過沒有攔截效果。
 /// </summary>
 public sealed class PromptEnforcer
 {
