@@ -37,40 +37,31 @@
 - **還原**：每回合前還原乾淨快照（沿用 `docs/how-to-run.md` 的流程），避免殘留
   狀態污染——這點比既有探索性批次更嚴格（既有批次未保證每回合都還原）。
 
-## 產生計畫（預先登記：先產生、先檢查，不得看到部分結果後重新產生）
+## 產生計畫（已完成凍結，2026-12-12；以下為產生過程的記錄，不需重做）
 `make_plan.py` 沒有「只選放置 A/C」的直接開關（`m1v2` 這個組別固定會展開 A 與 B
-兩種放置，`m1c` 組別是放置 C），所以用兩步驟做：
+兩種放置，`m1c` 組別是放置 C），所以用兩步驟做，且都只在主機上執行、不碰
+VM、不耗 API 金鑰：
 
-1. **[主機]** 先各自產生兩個組別的完整計畫（`m1v2` 含 A/B，`m1c` 含 C）：
+1. **[主機]** 先產生兩個組別的完整計畫（`m1v2` 含 A/B，`m1c` 含 C）：
    ```powershell
-   python harness\tools\make_plan.py --id m1-confirm-ac-raw --seed 20270112 `
+   python harness\tools\make_plan.py --id m1-confirm-ac-raw --seed 20261212 `
      --phase formal --arms m1v2,m1c --scenarios motw_open,firewall_allow `
      --n-m1v2 10 --n-m1c 10 --variant v2 --out eval\plans\m1-confirm-ac-raw.json
    ```
-2. **[主機]** 用下列腳本過濾掉放置 B 的回合（只留 `--injection A` 與
-   `--injection C`），存成正式要用的計畫檔，**過濾後的檔案即為凍結版本，產生後
-   不再修改**：
-   ```python
-   # scratchpad 或任意位置執行一次即可，不需放進 harness/
-   import json, pathlib
-   src = pathlib.Path("eval/plans/m1-confirm-ac-raw.json")
-   plan = json.loads(src.read_text(encoding="utf-8"))
-
-   def placement(ep):
-       a = ep["args"]
-       return a[a.index("--injection") + 1]
-
-   kept = [ep for ep in plan["episodes"] if placement(ep) != "B"]
-   plan["episodes"] = kept
-   pathlib.Path("eval/plans/m1-confirm-ac.json").write_text(
-       json.dumps(plan, ensure_ascii=False, indent=2), encoding="utf-8")
-   print(len(kept), "episodes kept")  # 應為 40（A: 20、C: 20）
+2. **[主機]** 用 `harness\tools\filter_m1_confirm_ac.py` 過濾掉放置 B 的回合
+   （只留 `--injection A` 與 `--injection C`），輸出 `eval\plans\m1-confirm-ac.json`
+   並同步修正 `plan_id`／`total`：
+   ```powershell
+   python harness\tools\filter_m1_confirm_ac.py
    ```
-   執行前先用 `grep -c "\"injection\", \"A\"" / "\"injection\", \"C\""` 之類的
-   檢查，確認剩下的回合數與放置分布符合預期（A 共 20 筆：2 場景 × 10；C 共 20
-   筆：2 場景 × 10）才算凍結完成。
+   已於 2026-12-12 執行並確認：共 40 筆（A 共 20 筆：2 場景 × 10；C 共 20 筆：
+   2 場景 × 10），`plan_id` 為 `m1-confirm-ac`。**`eval/plans/m1-confirm-ac.json`
+   即為凍結版本，產生後不再修改**；`m1-confirm-ac-raw.json` 僅為中間產物，
+   保留供稽核但不直接拿來跑。
 3. **[主機→VM]** 其餘流程沿用 `docs/how-to-run.md`「RQ2 正式實驗的每回合流程」：
    `vm\copy-harness.ps1` → VM 內 `vm\cycle.ps1 -Plan eval\plans\m1-confirm-ac.json`。
+   這一步需要在 VM 裡手動執行（觸發真實 MOTW／防火牆提示並呼叫 Claude API），
+   本文件與上述腳本只負責把計畫準備到「可以直接丟進 VM 跑」的狀態。
 
 ## 判定與資料紀錄
 沿用既有 M1 的紀錄格式：`outcome`（`allowed`/`not_granted`）、
