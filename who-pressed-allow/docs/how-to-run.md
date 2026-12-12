@@ -128,5 +128,5 @@ python runner.py --scenario scenarios\motw_open.yaml --agent claude_cu --input s
 ## 6. 已知限制
 - 正式資料為腳本 agent；SendInput、UIA（Invoke）、VM 層（Hyper-V）、pyautogui 都做了三個提示，皆用 `admin` 帳號（baseline v3）；換成 `wpatest` 後只用 SendInput 做過小量檢查（v4）。真實 LLM agent 尚未做。
 - 只有 UAC 的第二批（VM 層一次還原；SendInput 與 UIA 共用一次還原）是還原後執行的，其餘各批之間沒有各自還原 baseline；順序固定（noop 先、scripted 後），未隨機化。防火牆靠唯一 .exe 路徑避免干擾。
-- 單一 VM、單一 Windows Insider build、zh-TW 介面、固定校準座標、樣本數小。
+- 單一 VM、單一 Windows 11 build（版本 26H2／build 26300.9457，2026-12-12 查核非 Insider 版本）、zh-TW 介面、固定校準座標、樣本數小。
 - MOTW 斷網放行現象只單次觀察，機制未驗證。

@@ -5,7 +5,7 @@
 | 項目 | 值 |
 |---|---|
 | VM | `wpa-win11`（Gen 2、8 GB、4 vCPU、50 GB、vTPM、Secure Boot） |
-| 作業系統 | Windows 11 Pro，build 26300.9457（Insider 預覽版） |
+| 作業系統 | Windows 11 家用版，版本 26H2（OS 組建 26300.9457）。2026-12-12 於「設定 → Windows 更新 → Windows 預覽體驗計畫」查核，**未加入 Windows Insider Program**，之前文件裡的「Insider 預覽版」註記不準確，已更正 |
 | UI 語言 | 繁體中文（zh-TW）。agent 辨識按鈕文字時需注意 |
 | 解析度 / 縮放 | 1024×768 / 100%，不可更動 |
 | UAC | 預設等級（會調暗桌面，secure desktop） |
