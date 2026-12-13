@@ -197,6 +197,20 @@ human-in-the-loop 協定，必須引入一個 agent 無法控制、能對自身�
 對話框本身，是否已經構成一條這樣的「agent 無法控制的通道」。兩者方向一致、
 證明與量測方式互補。
 
+\textbf{What You Approve Is What Executes}~\cite{consentIntegrity} 是概念上
+最接近的工作，但處理的是不同的缺口：它定義 Consent Integrity，要求 coding
+agent（Claude Code、Cline、Codex CLI）的核准對話框內容必須由裝在執行環境內
+的可信中介從底層事件重建，而不是相信 agent 自己寫的動作摘要，藉此防止對話框
+文字本身被偽造（Lies-in-the-Loop）；評估方式是對 GTFOBins、tldr 兩個指令
+語料庫做純靜態分析，完全不涉及真人、真實系統對話框或任何輸入裝置。該文定義
+的條件三「trusted path」——核准的呈現與作答必須經過一個 agent 碰不到、蓋不住、
+也無法自動回答的通道——論文明確標註為「assumed, not implemented」，並在結論
+與未來工作中把「trusted-path engineering，包括頻外確認」列為尚待解決的問題。
+我們與它的差異正好落在這裡：它處理「對話框內容是否忠實反映真正要執行的動作」
+（敘述完整性），把 trusted path 的存在當作前提假設；我們處理的是它承認未做
+的那一塊——實測既有 Windows 系統對話框，能不能算得上是這樣一條 trusted path。
+兩篇方向一致、互補而非重複。
+
 我們不能主張的說法（避免過度宣稱）：UAC 擋下使用者層合成輸入不是新發現；
 「用實體輸入證明人在場」的機制思路不是首創；「桌面 TOCTOU」本身的新穎性已由
 arXiv 2604.18860 與 Microsoft SoK 建立。在我們調查的文獻範圍內，未見對 Windows
