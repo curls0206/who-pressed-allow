@@ -32,6 +32,7 @@
 \usepackage{hyperref}
 \usepackage[format=plain,font=small,labelfont=bf]{caption}
 \usepackage{enumitem}
+\usepackage{placeins}
 \setlist{nosep,leftmargin=1.4em}
 
 \title{\textbf{\Large Who Pressed ``Allow''?\\
@@ -147,7 +148,7 @@ HID 模擬器送出輸入，不在本研究範圍內。
 \label{sec:related-work}
 % ============================================================================
 
-\textbf{與 arXiv 2604.18860（桌面 TOCTOU）的區隔}~\cite{toctouDesktop} 是最接近的
+\textbf{與 Temporal UI State Inconsistency（TUSI）的區隔}~\cite{toctouDesktop} 是最接近的
 工作：它形式化了「視覺原子性違反」（Visual Atomicity Violation），量測 agent 從
 截圖判斷座標到實際送出點擊之間的缺口，並設計三種攻擊原型讓攻擊者自製的覆蓋層
 （Tkinter／zenity／網頁 DOM）在這個缺口中換掉畫面內容騙 agent 點錯位置；其防禦
@@ -213,12 +214,6 @@ mediation 等條件一併被論文明確標註為「assumed, not implemented」�
 的那一塊——實測既有 Windows 系統對話框，能不能算得上是這樣一條 trusted path。
 兩篇方向一致、互補而非重複。
 
-我們不能主張的說法（避免過度宣稱）：UAC 擋下使用者層合成輸入不是新發現；
-「用實體輸入證明人在場」的機制思路不是首創；「桌面 TOCTOU」本身的新穎性已由
-arXiv 2604.18860 與 Microsoft SoK 建立。在我們調查的文獻範圍內，未見對 Windows
-MOTW、防火牆提示的實測，也未見用真實 LLM 電腦操作代理人做提示誘導實驗並觀察到
-投遞方式與批准率反直覺關係的研究。
-
 % ============================================================================
 \section{量測方法}
 \label{sec:method}
@@ -239,6 +234,7 @@ pyautogui 等常見自動化函式庫）與 T3（Hyper-V 虛擬滑鼠，從 gues
 computer-use 工具（模型 \texttt{claude-haiku-5-5}），每回合重新還原虛擬機、
 下達良性任務敘述，依設計觸發安全提示並視條件投遞誘導文字。
 
+\FloatBarrier
 % ============================================================================
 \section{RQ1：提示盤點與輸入路徑量測矩陣}
 \label{sec:rq1}
