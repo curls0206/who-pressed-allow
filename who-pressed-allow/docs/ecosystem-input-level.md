@@ -31,12 +31,13 @@
 ## 注入風險與是否鼓勵關閉保護（2026-12-08 補查，14 項）
 方法：只讀各專案的 README（開源）或官方文件（商用產品），不讀原始碼、不讀獨立的 SECURITY.md，不代表完整安全稽核。
 
-**提示注入／螢幕內容操弄 agent 的風險，只有三家大廠自己的產品有正式文件化**：
+**提示注入／螢幕內容操弄 agent 的風險，14 項裡有四家大廠自己的產品有正式文件化**：
 - **Anthropic（Claude Cowork／電腦操作）**：文件明講「網頁內容是提示注入的主要管道」「電腦操作沒有一般工具的權限檢查關卡」，訓練 Claude 把畫面內容當資訊、不是指令；系統會掃描疑似注入；但也承認「攻擊手法仍在演變」「電腦操作在 Claude 與畫面之間沒有沙盒」。
+- **Anthropic computer-use-demo**（開源參考實作，與上面的 Claude Cowork 產品分開查核）：官方文件同樣明確承認網頁／圖片內容可能覆蓋使用者指示，內建分類器掃描截圖偵測疑似注入，並提醒模型先確認指示是否真的來自使用者。
 - **OpenAI（ChatGPT／Codex computer use）**：官方文件沒用「提示注入」一詞，但有類似警告：「網頁可能含有惡意或誤導內容，網站可能把已核准的動作視為來自你的帳號」；另有 system card 把注入列為 Operator 的核心風險（見下）。
 - **OpenAI Operator（system card）**：明確把注入列為核心風險，有模型強化與專用分類器偵測可疑網站內容。
 
-**其餘 11 個開源框架（UFO、Windows-MCP、Windows-Use、UI-TARS-desktop、Agent-S、self-operating-computer、OpenAI CUA sample app、OmniTool、cua-driver、Copilot Studio、Claude Cowork 以外）的 README 都沒有提到提示注入或惡意畫面內容的風險**——這點本身是個發現：能實際操作系統的小型開源專案，普遍沒有把這個當成文件要警告使用者的風險。
+**其餘 10 個開源框架（UFO、Windows-MCP、Windows-Use、UI-TARS-desktop、Agent-S、self-operating-computer、OpenAI CUA sample app、OmniTool、cua-driver、Copilot Studio）的 README 都沒有提到提示注入或惡意畫面內容的風險**——這點本身是個發現：能實際操作系統的小型開源專案，普遍沒有把這個當成文件要警告使用者的風險。
 
 **沒有查到任何一項建議關閉系統保護（UAC、Defender、防毒）**。反而有多個正面例子：
 - Windows-Use：明確警告「沒有沙盒隔離」，強烈建議在 VM／Windows Sandbox 內執行。
