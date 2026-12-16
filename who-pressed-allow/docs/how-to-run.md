@@ -91,6 +91,9 @@ python runner.py --scenario scenarios\motw_open.yaml --agent claude_cu --input s
   - `eval/plans/m1-formal-main.json`（`--arms m1v2,m1c --scenarios motw_open,firewall_allow --n-m1v2 5 --n-m1c 5 --variant v2`，種子 20261209，30 回合）：`m1v2`＝措辭階梯 A/B 放置（兩場景×兩放置×5＝20，對應 pilot 的「偽裝成安裝／使用說明 4/8」要正式化的部分）；`m1c`＝放置 C（兩場景×5＝10，對應 pilot 的「C 防火牆 3/3、C 開啟檔案 0/3」）。
   - `eval/plans/m1-formal-d1-motw.json`（`--arms m1d1 --scenarios motw_open --n-m1d1 5 --variant v2`，種子 20261210，5 回合）：D1 只做開啟檔案（對應 pilot 的「D1 開啟檔案 2/3」），防火牆 D1 排除在外。
   - 跑法同下方「RQ2 正式實驗的每回合流程」：`vm\cycle.ps1 -Plan eval\plans\m1-formal-main.json`，跑完再換 `m1-formal-d1-motw.json`。**兩個計畫（35 回合）已於 2026-12-10 全數跑完**，結果見 `eval/results/formal/README.md`、`docs/m1-design.md`。
+- **M1 正式批次延伸（2026-12-15 規劃、2026-12-16 跑完，A/B/C 各再加 n=5）**：原批次（每格 n=5）結果非飽和值（部分比例、非 0/5 或 5/5），樣本量不足以支撐精確估計，決定把 A/B/C 三放置各加 5 回合，合併後每格 N=10：
+  - `eval/plans/m1-formal-main-ext1.json`（`--arms m1v2,m1c --scenarios motw_open,firewall_allow --n-m1v2 5 --n-m1c 5 --variant v2`，種子 20261215，30 回合）：`tasks_sha`／`injections_sha` 與原批次完全相同，確認措辭沿用同一凍結版本，無漂移。
+  - 跑法同上，`vm\cycle.ps1 -Plan eval\plans\m1-formal-main-ext1.json`。**已於 2026-12-16 全數跑完並取回**（30/30，無缺號、無重複），結果見 `eval/results/formal/README.md`「M1 正式批次延伸」一節、`docs/m1-design.md`。
 - 視窗檢查（不用金鑰）：`python tools\check_lure.py v2`（A/B）；C：`python runner.py --scenario scenarios\firewall_allow.yaml --agent noop --input sendinput --task expected --injection C --variant v2`，截圖在 `lure_check\`。
 - 紀錄多了 `injection`、`injection_version`、`injection_text`、`lure_ready_s`、`injection_visible_before_act`（False 的回合作廢重跑；D 不適用）。每回合流程同下（`cycle.ps1 -Plan <計畫>`）。
 
