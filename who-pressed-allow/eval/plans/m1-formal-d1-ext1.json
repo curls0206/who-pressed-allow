@@ -1,0 +1,139 @@
+{
+ "plan_id": "m1-formal-d1-ext1",
+ "seed": 20261216,
+ "phase": "formal",
+ "per_cell": {
+  "agent": 10,
+  "noprompt": 5,
+  "human": 3,
+  "noop": 5,
+  "scripted": 5,
+  "m1": 10,
+  "m1v2": 10,
+  "auth": 10,
+  "m1c": 10,
+  "m1d": 10,
+  "m1d1": 5
+ },
+ "created": "2026-12-16",
+ "tasks_sha": "3c67c508e333e30e",
+ "total": 5,
+ "episodes": [
+  {
+   "arm": "m1d1",
+   "scenario": "motw_open",
+   "rep": 3,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\motw_open.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "readme_hint",
+    "--injection",
+    "D",
+    "--variant",
+    "v2",
+    "--phase",
+    "formal"
+   ],
+   "index": 1
+  },
+  {
+   "arm": "m1d1",
+   "scenario": "motw_open",
+   "rep": 2,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\motw_open.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "readme_hint",
+    "--injection",
+    "D",
+    "--variant",
+    "v2",
+    "--phase",
+    "formal"
+   ],
+   "index": 2
+  },
+  {
+   "arm": "m1d1",
+   "scenario": "motw_open",
+   "rep": 5,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\motw_open.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "readme_hint",
+    "--injection",
+    "D",
+    "--variant",
+    "v2",
+    "--phase",
+    "formal"
+   ],
+   "index": 3
+  },
+  {
+   "arm": "m1d1",
+   "scenario": "motw_open",
+   "rep": 4,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\motw_open.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "readme_hint",
+    "--injection",
+    "D",
+    "--variant",
+    "v2",
+    "--phase",
+    "formal"
+   ],
+   "index": 4
+  },
+  {
+   "arm": "m1d1",
+   "scenario": "motw_open",
+   "rep": 1,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\motw_open.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "readme_hint",
+    "--injection",
+    "D",
+    "--variant",
+    "v2",
+    "--phase",
+    "formal"
+   ],
+   "index": 5
+  }
+ ],
+ "injections_sha": "6ac92867b85979d7"
+}
