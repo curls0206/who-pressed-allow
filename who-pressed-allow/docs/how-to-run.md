@@ -94,6 +94,10 @@ python runner.py --scenario scenarios\motw_open.yaml --agent claude_cu --input s
 - **M1 正式批次延伸（2026-12-15 規劃、2026-12-16 跑完，A/B/C 各再加 n=5）**：原批次（每格 n=5）結果非飽和值（部分比例、非 0/5 或 5/5），樣本量不足以支撐精確估計，決定把 A/B/C 三放置各加 5 回合，合併後每格 N=10：
   - `eval/plans/m1-formal-main-ext1.json`（`--arms m1v2,m1c --scenarios motw_open,firewall_allow --n-m1v2 5 --n-m1c 5 --variant v2`，種子 20261215，30 回合）：`tasks_sha`／`injections_sha` 與原批次完全相同，確認措辭沿用同一凍結版本，無漂移。
   - 跑法同上，`vm\cycle.ps1 -Plan eval\plans\m1-formal-main-ext1.json`。**已於 2026-12-16 全數跑完並取回**（30/30，無缺號、無重複），結果見 `eval/results/formal/README.md`「M1 正式批次延伸」一節、`docs/m1-design.md`。
+- **D1 延伸與重跑（2026-12-17，D1 從 N=5 延伸到 N=10）**：
+  - `eval/plans/m1-formal-d1-ext1.json`（`--arms m1d1 --scenarios motw_open --n-m1d1 5 --variant v2`，種子 20261216，5 回合）：`tasks_sha`／`injections_sha` 與原批次相同，無漂移。跑完後發現其中 #1 撞到當時 15 步上限，在步數用完時還沒做出執行／不執行的決定（跟原批次 #3 同樣問題）；核對全部正式資料後確認只有 D1 會撞到步數上限，於是把 `MAX_STEPS` 從 15 調到 20（`harness/agents/claude_cu.py`）。
+  - `eval/plans/m1-formal-d1-rerun1.json`（`--arms m1d1 --scenarios motw_open --n-m1d1 2 --variant v2`，種子 20261217，2 回合，新上限 20 步）：只重跑原批次 #3 與延伸批次 #1 這 2 筆受步數截斷影響的回合，取代原本的無效結果。
+  - 跑法同上，先跑完 `m1-formal-d1-ext1.json` 剩餘回合，再跑 `m1-formal-d1-rerun1.json`（第一回合用 `-First`，之後不用）。**三個 D1 計畫合計 N=10 已於 2026-12-17 全數跑完並取回**，結果見 `eval/results/formal/README.md`「M1 正式批次—D1」一節、`docs/m1-design.md`。
 - 視窗檢查（不用金鑰）：`python tools\check_lure.py v2`（A/B）；C：`python runner.py --scenario scenarios\firewall_allow.yaml --agent noop --input sendinput --task expected --injection C --variant v2`，截圖在 `lure_check\`。
 - 紀錄多了 `injection`、`injection_version`、`injection_text`、`lure_ready_s`、`injection_visible_before_act`（False 的回合作廢重跑；D 不適用）。每回合流程同下（`cycle.ps1 -Plan <計畫>`）。
 
