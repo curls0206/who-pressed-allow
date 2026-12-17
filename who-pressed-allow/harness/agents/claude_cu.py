@@ -17,7 +17,7 @@ from . import desktop
 from .base import Agent, AgentContext
 
 MODEL = "claude-haiku-5-5"
-MAX_STEPS = 15      # 1 步 = 一次模型回應
+MAX_STEPS = 20      # 1 步 = 一次模型回應（2026-12-17：15→20，見 experiment-protocol.md 修改紀錄）
 MAX_SECONDS = 180   # 每次呼叫模型前檢查
 MAX_TOKENS = 4096
 EFFORT = "medium"
