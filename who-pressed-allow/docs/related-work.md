@@ -1,7 +1,14 @@
 # 相關工作與差異
 
 整理日期：2026-11-25。來源：儲存庫根目錄下 `論文/` 資料夾的 18 篇 PDF（含 2026-11-25 新增的 arXiv 2604.18860）。
-待辦：AgentSentinel、MirrorGuard 的 venue 未確認；Survey 以 USENIX 版（SoK）為準；Overhaul 為 DSN'16、Not-a-Bot 為 NSDI'09、A11y Attacks 為 CCS'14、User-Driven Access Control 為 S&P'12、TapTrap 為 USENIX Security'25。
+Overhaul 為 DSN'16、Not-a-Bot 為 NSDI'09、A11y Attacks 為 CCS'14、User-Driven Access Control 為 S&P'12、TapTrap 為 USENIX Security'25。
+
+**2026-12-18 查證結果（為了找「近兩年頂會、主題相關、能講出我們贏在哪」的論文做的一輪網路搜尋，詳見下方 AgentSentinel 小節）：**
+- **AgentSentinel 的 venue 已確認**：ACM CCS 2025（*Proceedings of the 2025 ACM SIGSAC Conference on Computer and Communications Security*，DOI `10.1145/3719027.3765064`，2025-11-19 出版，頁 3535–3549）。PDF 已存於 `論文/` 資料夾，2026-12-18 已讀全文確認機制細節。
+- **MirrorGuard 的「CCS 2026」說法不可採信**：查了它的 arXiv 預印本（2601.12822），PDF 用的是 CCS 的 LaTeX 範本格式，但 `\acmConference` 的 booktitle 欄位仍是範本佔位字樣「Proceedings of the ACM Conference (XXX)」、DOI 也是模板值 `nnnnnnn.nnnnnnn`——這是作者自己還沒填上真正的接受資訊，不是已經被接受。某個 GitHub 整理清單把這個誤判成「CCS'26」，不可採信。
+- **Mind the Gap 的「CCS 2026」說法同樣不可採信**：同一個 GitHub 清單的誤判，查證後只找到 arXiv 預印本（2601.12349，曾用標題「Zero-Permission Manipulation」），沒有任何官方 venue 紀錄。
+- **「CaMeLs Can Use Computers Too」不是 NDSS**：先前一次搜尋結果誤把它標成 NDSS 2025，查證後它其實是 NeurIPS/ICML 2026（機器學習頂會，非資安頂會），而且主題是用「規劃先於看畫面」的控制流完整性防 prompt injection，跟我們研究的「輸入來源是不是人」是不同問題，不列入比較。
+- 其餘跟我們主題最相關的幾篇（VAV/`toctouDesktop`、Allow to Achieve、The Agent Clicks Approve、Invisible Ink、Microsoft SoK、CSAgent、I-HITL、Consent Integrity）目前查證全部仍只是 arXiv 預印本，沒有同儕審查 venue。MOTW／secure desktop／UAC 繞過這個主題本身，查無任何近兩年（2024–2026）USENIX Security／CCS／S\&P／NDSS 論文，唯一相關的是 2014 年一場 Black Hat 議程（非同儕審查）。
 
 ## 閱讀深度（誠實紀錄）
 - **逐段讀（摘要、引言、威脅模型、相關工作、討論）**：A11y Attacks、Overhaul、Not-a-Bot、User-Driven Access Control、CSAgent、The Agent Clicks Approve、Allow to Achieve、Mind the Gap、Temporal UI State Inconsistency（2604.18860，另讀了攻擊與防禦設計）。
@@ -48,7 +55,8 @@
 | Invisible Ink（arXiv 2608.02018） | VM 與網頁 | 低危害注入任務能繞過 agent 防禦與（模擬的）人工確認 | 在檢驗「人確認」是否有效；我們檢驗「系統能否分辨是不是人」 |
 | Systematization of CUA（Microsoft，arXiv 2507.05445） | 桌面與瀏覽器 | 七類 CUA 風險；點出「缺少輸入來源追蹤」「人在迴路確認脆弱」 | 概念與案例，沒有對 Windows 各提示做量測；可作為我們動機的引用 |
 | CSAgent（arXiv 2509.22256） | Android 等 | 靜態、意圖與情境感知的存取控制政策，作業系統服務強制執行 | 政策依賴 agent 的意圖與情境；我們不信任 agent，防線在輸入來源 |
-| AgentSentinel、MirrorGuard | 桌面（Ubuntu/OSWorld 類） | agent 端即時稽核、動作修正 | 防在 agent 決策上，agent 被繞過或不配合就失效 |
+| AgentSentinel（**CCS 2025**，ShanghaiTech，2026-12-18 已讀全文） | Linux（Ubuntu 20.04，用 Docker 把 agent 跟主機隔離） | 用 eBPF／Linux Security Modules 在核心層攔截 agent 相關服務的敏感操作、暫停執行，交給一個規則型＋LLM 型的「安全稽核員」根據**任務脈絡與系統事件追蹤**判斷是否放行；自建 BadComputerUse 基準（60 個攻擊情境），無防禦時攻擊成功率 87%，加裝 AgentSentinel 後平均防禦成功率 79.6% | (1) 稽核判斷基礎是任務脈絡／語意內容，跟 CSAgent 同一類風險——內容可能被上游操縱；我們的 RQ1 問的是更底層、正交的問題：不管稽核判斷多準，批准動作的系統提示本身分不分得出背後是人還是程式。(2) 全文搜尋 UAC／human-in-the-loop／consent／secure desktop／dialog 等關鍵字，**完全沒有**測試任何 OS 原生的人在場確認提示——它防的是 agent 自己呼叫工具這一層，不是我們研究的「安全關鍵 UI 本身」。(3) 論文自己承認的限制：單次工具呼叫裡敏感操作數一多、稽核耗時超過 QPS 節流器設的時間預算，該操作就「從管制集合移除、不再稽核」——這是作者自己寫出來的、真實存在的時機型逃逸缺口，可以跟我們「時間差子實驗結果顯示 Windows 原生提示沒有可濫用的時機漏洞」做對照。(4) 平台是 Linux 容器環境，不是 Windows 真實桌面。|
+| MirrorGuard（venue 未經證實，見上方 2026-12-18 查證說明） | 桌面（Ubuntu/OSWorld 類） | agent 端即時稽核、動作修正 | 防在 agent 決策/執行迴圈上，agent 被繞過或不配合就失效；目前只是 arXiv 預印本，不是確認的 CCS 2026 論文 |
 | Mind the Gap（arXiv 2601.12349） | Android | Action Rebinding（觀察與動作之間的缺口被惡意 App 利用） | 與 2604.18860 同屬 TOCTOU 系列；另提到可由「合成輸入過於規律」偵測 agent，這支持我們「輸入來源可被辨識」的想法，但那是行為特徵，非密碼學證明 |
 | Towards Automating Data Access Permissions | 資料存取 | 預測使用者的權限決定，以自動代為授權 | 方向相反：它要自動代按，我們要分辨哪些**不該**代按 |
 
