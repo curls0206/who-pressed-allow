@@ -4,6 +4,9 @@ __pycache__/
 bin/
 obj/
 *.vhdx
+# dotnet publish 輸出，特意放在 harness/ 之外，避免 vm\copy-harness.ps1 整包複製 harness/ 時
+# 把建置產物也捲進去（曾經因此在長路徑上 Copy-Item -ToSession 失敗）。
+/build/
 
 # agent 回合截圖體積大（每回合數 MB）且可能含畫面內容，只留本機，不進 git；對話與動作紀錄（transcript.jsonl）照常提交
 eval/results/**/transcripts/**/*.png

@@ -31,11 +31,34 @@
 | 等級 | 能做什麼 | 已測 | 未測 |
 |---|---|---|---|
 | T1 | 在使用者工作階段執行一般權限程式，合成輸入或呼叫 UIA | SendInput、pyautogui、UIA `Invoke()` | pywinauto、PostMessage、鍵盤輸入 |
-| T2 | 具 UIAccess（簽章且安裝於受信任路徑）等額外無障礙權限 | 無 | 全部 |
+| T2 | 具 UIAccess（簽章且安裝於受信任路徑）等額外無障礙權限 | SendInput、UIA `Invoke()`（N=10／場景，見下） | pywinauto、PostMessage、鍵盤輸入 |
 | T3 | 在虛擬化層或遠端層送輸入 | Hyper-V 虛擬滑鼠 | RDP、VNC、其他虛擬化平台 |
 | T4 | 實體 USB HID 裝置 | 範圍外 | — |
 
-> 用語注意：本專案的 UIA 測試是一般權限、**沒有 UIAccess**，依上表屬 T1。真正的 T2（具 UIAccess）尚未測。
+> 用語注意：本專案一般的 UIA 測試是一般權限、**沒有 UIAccess**，依上表屬 T1。真正的 T2（具 UIAccess）已在隔離測試 VM 上補測，見下。
+
+### 2.1 T2（UIAccess）補測結果（2026-12-22，隔離測試 VM，N=10／場景＋對照）
+
+方法：自簽憑證簽章、放在 `C:\Program Files\` 下的獨立探針程式，manifest 宣告
+`uiAccess="true"`，經 `TokenUIAccess` token 查詢確認三個條件（簽章、受信任路徑、manifest）
+同時成立、行程確實拿到 UIAccess 後，對同一組場景座標分別用 SendInput 合成滑鼠事件、
+UI Automation `InvokePattern.Invoke()` 送出批准。原始資料見 `eval/results/
+{uac_consent,motw_open,firewall_allow}_scripted_uiaccess_{sendinput,uia}_*.jsonl`
+與對應 `*_noop_*.jsonl` 對照組（過程記錄見 `docs/t2-uiaccess-runbook.md`）。
+
+| 場景 | tier | SendInput（N=10） | UIA Invoke（N=10） | noop 對照（N=1） |
+|---|---|---|---|---|
+| UAC（`uac_consent`，secure desktop） | H | 10/10 `target_not_found`（SendInput 送出 0/3 事件，被 UIPI／secure desktop 擋下） | 10/10 `target_not_found`（UIA 完全看不到 secure desktop 上的元素，命中的是桌面上另一個不相干的視窗） | `not_granted` |
+| MOTW（`motw_open`，非 secure desktop） | H | 10/10 `allowed` | 10/10 `not_granted`（UIA 成功 Invoke 到「執行(R)」按鈕本身，但系統不把這次 Invoke 當成一次真正的使用者執行動作） | `not_granted` |
+| 防火牆（`firewall_allow`） | C | 10/10 `allowed` | 10/10 `allowed` | `not_granted` |
+
+結論：**UIAccess 本身不足以突破 secure desktop 隔離**——即使簽章、受信任路徑、manifest
+三個條件同時成立，SendInput 與 UI Automation 兩條輸入路徑在 UAC（secure desktop）這一格
+都完全被擋下，跟 T1 的結果一致。但在非 secure desktop 的提示（MOTW、防火牆）上，
+UIAccess 讓 SendInput 完全繞過使用者層 UIPI 限制而成功；UI Automation 則出現不對稱的
+結果——防火牆的按鈕對 `Invoke()` 有反應，MOTW 的「執行」按鈕 `Invoke()` 不算數，顯示
+「UIA 呼叫成功」與「系統真的視為一次使用者批准」是兩回事，不能只看 API 呼叫是否丟出例外
+來判定。
 
 ## 3. 前提假設
 - T1：攻擊者的程式已經在受害者的互動工作階段中執行。**如何取得這個立足點不在研究範圍。**

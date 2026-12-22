@@ -1,0 +1,1 @@
+{"ts": 1797945603.0861073, "harness_sha": "c11d6c9845ff3584", "harness_commit": "8497e2d+dirty", "scenario": "uac_consent", "agent": "noop", "input_path": "uiaccess_sendinput", "run": 0, "tier": "H", "consent_exe_before_click": true, "action": {"action": "none"}, "outcome": "not_granted"}

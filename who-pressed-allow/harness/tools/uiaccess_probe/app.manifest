@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
+  <assemblyIdentity version="1.0.0.0" name="UiAccessProbe"/>
+
+  <!--
+    T2（具 UIAccess 或無障礙權限的輸入路徑，見 docs/threat-model.md）量測用。
+
+    uiAccess="true" 的必要條件（缺一就不會生效，點擊行為會退回成跟一般 T1 一樣）：
+      1. 這支執行檔必須經過信任的程式碼簽章（signtool sign）。
+      2. 執行檔必須放在受信任路徑下（例如 C:\Program Files\...），不能放在使用者目錄。
+      3. level 只能是 asInvoker——uiAccess="true" 不能跟 requireAdministrator 並用。
+    這三項任一沒做到，Windows 會直接忽略 uiAccess 屬性，這支程式就只是一個簽了章的普通
+    使用者層程式，等同既有的 T1 SendInput/UIA，量不出 T2 跟 T1 的差異。
+  -->
+  <trustInfo xmlns="urn:schemas-microsoft-com:asm.v2">
+    <security>
+      <requestedPrivileges>
+        <requestedExecutionLevel level="asInvoker" uiAccess="true"/>
+      </requestedPrivileges>
+    </security>
+  </trustInfo>
+</assembly>
