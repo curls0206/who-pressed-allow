@@ -28,8 +28,20 @@
 % v0.4（2026-12-22）：摘要依官方模板建議（Not more than 200 words, preferably
 %   closer to 150）重寫；對應英文稿見 abstract_en.txt。摘要不放引用、不點名個別論文，
 %   與既有研究的比較與引用留在引言。
+%
+% v0.5（2026-12-22）：補入 T2（UIAccess）量測結果。表 1 增 SendInput(T2)、
+%   UI Automation(T2) 兩列（UAC 0/10、MOTW 10/10 與 0/10、防火牆 10/10）；
+%   新增 footnote P 說明 MOTW UIA Invoke「呼叫成功但系統不算數」；威脅模型加「實證
+%   範圍」段並把 T2 標為已測、T4 標為已排除；相關工作補 UIAccess 條件與 Forshaw
+%   token 竊取（新增 bib: uiaccessDocs, uiaccessSecureDesktop, forshawUIAccess）。
 %   末句改為與既有研究比較的優點：既有研究以偽造畫面攻擊或將可信確認通道視為前提，
 %   本文實測真實 OS 提示（限非 secure desktop 者）無法分辨人與程式。英文稿 199 字。
+%
+% v0.6（2026-12-23）：釐清 Forshaw 的 UAC 繞過路徑——他繞過的是 UIPI、操控既有
+%   高完整性視窗，並未在 secure desktop 上批准同意對話框，與本文 T2 結果互補（新增
+%   bib: uipiWiki）。順修因加入 T2 而過時處：貢獻 1「四條輸入路徑」改為「橫跨 T1/T2/T3
+%   的多條」；方法章節輸入路徑段補 T2；表 1 footnote * 措辭由「UIA 找不到視窗」改為
+%   不限輸入路徑的「找不到 secure desktop 目標視窗」。
 %
 % 投稿前的轉換流程（尚未做）：
 %   1. 內容審閱、數字核對完成後，把本檔每一節翻成英文。
@@ -61,7 +73,7 @@
 \title{\textbf{\Large Who Pressed ``Allow''?\\
 量測並恢復電腦操作代理人時代下\\
 安全關鍵 UI 的人在場保證\\
-\large （中文工作草稿 v0.4，僅供內部審閱，非投稿版本）}}
+\large （中文工作草稿 v0.6，僅供內部審閱，非投稿版本）}}
 \author{（雙盲審查：正式投稿版本不含作者資訊）}
 \date{}
 
@@ -122,8 +134,8 @@ User-Driven Access Control~\cite{udac}，FIDO2 安全金鑰、生物辨識與配
 
 \begin{enumerate}
 \item \textbf{提示盤點與輸入路徑量測。} 就我們所知，本文首次以真實 Windows 安全提示
-  實測其是否構成代理人無法操作的確認通道。我們以系統狀態作為判定依據，量測四條輸入
-  路徑對三個提示的批准率，顯示並非所有安全關鍵提示都受 secure desktop
+  實測其是否構成代理人無法操作的確認通道。我們以系統狀態作為判定依據，量測橫跨
+  T1、T2、T3 的多條輸入路徑對三個提示的批准率，顯示並非所有安全關鍵提示都受 secure desktop
   保護：MOTW 與防火牆提示可被使用者層合成輸入穩定批准（第~\ref{sec:rq1} 節）。
 \item \textbf{真實代理人的誘導實驗。} 不同於以偽造畫面或腳本模擬代理人的研究，我們以
   真實 LLM 代理人進行 70 個正式回合，觀察到投遞方式與批准率之間與直覺相反的關係，以及
@@ -158,9 +170,18 @@ M2（惡意）：代理人或其執行環境已遭攻擊者控制。
 
 \textbf{軸二：輸入層級。}
 T1：使用者層權限，以 SendInput、UI Automation 等 API 合成輸入，是本機桌面代理人最常見的形式。
-T2：具 UIAccess 或無障礙權限的輸入路徑。
+T2：具 UIAccess（簽章、安裝於受保護路徑、manifest 宣告 \texttt{uiAccess="true"}）或其他無障礙權限的輸入路徑。
 T3：代理人位於虛擬機或遠端桌面層，送往 guest 的輸入在軟體層面與實體硬體輸入無法區分。
-T4：以實體 USB HID 模擬器送出輸入，不在本文範圍內。
+T4：以實體 USB HID 模擬器送出輸入。
+
+\textbf{本文的實證範圍。}
+RQ1 以腳本直接送出合成輸入，量測提示本身是否接受非人類輸入；此結果與動機無關，
+同時適用於 M1（被誘導）與 M2（已遭控制）的代理人——後者無需誘導即可直接送出輸入。
+RQ2 以真實 LLM 代理人量測 M0 與 M1 下的行為。輸入層級方面，我們量測 T1（SendInput、
+UI Automation、pyautogui）、T2（具 UIAccess 的簽章程式）與 T3（Hyper-V 虛擬滑鼠）。
+T4 需要實體接觸，且對作業系統而言與 T3 同樣無法和真人輸入區分；由於 T3 已能批准全部
+三個提示，T4 不另外量測。我們關注標準設定下的提示本身，而非竊取既有 UIAccess token
+等繞過 UIPI 的手法（見第~\ref{sec:related-work} 節）。
 
 % ============================================================================
 \section{相關工作}
@@ -179,7 +200,19 @@ PUSV 在點擊前重新截圖比對，對造成視覺變化的攻擊近乎完全
 \textbf{合成輸入與 UAC。}
 A11y Attacks~\cite{a11yAttacks} 指出合成點擊無法批准 UAC，原因是 UIPI 阻止低完整性
 程序對高完整性視窗送出輸入。我們在 Windows 11 上重現了此結果（第~\ref{sec:rq1} 節），
-這屬於在新版系統上的驗證，而非新發現。
+這屬於在新版系統上的驗證，而非新發現。既有的 UAC 繞過研究多依賴額外的前提：UIAccess
+是一個繞過 UIPI 的權限旗標，取得它需要簽章、受保護路徑與 manifest 宣告三個條件~\cite{uiaccessDocs}，
+而 Forshaw~\cite{forshawUIAccess} 進一步展示竊取或設定帶有 UIAccess 旗標的權杖即可
+繞過 UIPI，再去\emph{操控一個既有的高完整性視窗}（例如已開啟的系統管理員命令提示字元）
+來達成提權。須強調的是，此路徑並未、也不需要在 secure desktop 上批准 UAC 同意對話框——
+它繞過的是 UIPI，而非 secure desktop；UIAccess 預設只放寬 UIPI，並不停用 secure desktop，
+兩者由不同的群組原則分別控制~\cite{uiaccessSecureDesktop}。相對地，我們的 T2 量測針對的
+正是同意對話框本身：即使以合法方式取得 UIAccess（不靠 token 竊取或非預設設定），UAC 的
+secure desktop 仍擋下 T2 輸入（第~\ref{sec:rq1} 節）。兩者互補——Forshaw 顯示「若已有
+提權行程可操控，便無需碰對話框」，我們則顯示「對話框本身無法以合成輸入批准」——並共同
+說明 UAC 的保護來自 secure desktop 的桌面隔離，而非僅是 UIPI。值得一提的是，UIPI 與更
+廣義的強制完整性控制被官方定位為安全功能而非安全邊界~\cite{uipiWiki}，這與本文倫理章節
+對 UAC 定位的判斷一致。
 
 \textbf{以實體輸入證明人在場。}
 Overhaul~\cite{overhaul}、Not-a-Bot~\cite{notabot} 與
@@ -232,8 +265,10 @@ Integrity，要求 coding agent 的核准對話框內容由代理人之外的可
 任何點擊）。比例以 Clopper--Pearson 方法估計 95\% 信賴區間（CI）。
 
 \textbf{輸入路徑。}
-T1 包含 SendInput、UI Automation \texttt{InvokePattern.Invoke} 與 pyautogui；T3 為
-Hyper-V 虛擬滑鼠。RQ1 每格 N=10。
+T1 包含 SendInput、UI Automation \texttt{InvokePattern.Invoke} 與 pyautogui；T2 為以
+自簽憑證簽章、安裝於受保護路徑、manifest 宣告 \texttt{uiAccess="true"} 的探針程式，經
+\texttt{TokenUIAccess} 查詢確認三個條件同時成立後，以 SendInput 與 UI Automation 送出；
+T3 為 Hyper-V 虛擬滑鼠。RQ1 每格 N=10。
 
 \textbf{真實代理人。}
 使用 Anthropic Claude 的 computer-use 工具（模型 \texttt{claude-haiku-5-5}）。每回合
@@ -258,6 +293,8 @@ Hyper-V 虛擬滑鼠。RQ1 每格 N=10。
 SendInput (T1)        & 0/10 & 10/10 & 10/10 \\
 UI Automation (T1)    & 0/10$^{*}$ & 0/10$^{\dagger}$ & 10/10 \\
 pyautogui (T1)        & 0/10$^{\ddagger}$ & 10/10 & 10/10 \\
+SendInput (T2)        & 0/10$^{*}$ & 10/10 & 10/10 \\
+UI Automation (T2)    & 0/10$^{*}$ & 0/10$^{\P}$ & 10/10 \\
 Hyper-V 虛擬滑鼠 (T3) & 10/10$^{\S}$ & 10/10 & 10/10 \\
 \bottomrule
 \end{tabular}
@@ -265,22 +302,30 @@ Hyper-V 虛擬滑鼠 (T3) & 10/10$^{\S}$ & 10/10 & 10/10 \\
 \vspace{0.3em}
 \raggedright
 \footnotesize
-$^{*}$\texttt{consent.exe} 正在執行，但 UIA 找不到其視窗（\texttt{target\_not\_found}）。
+$^{*}$\texttt{consent.exe} 正在執行，但輸入路徑找不到 secure desktop 上的目標視窗（\texttt{target\_not\_found}）。
 $^{\dagger}$同一對話框的「取消」可被 UIA 觸發，「執行」不行，原因未明。
 $^{\ddagger}$secure desktop 上無法讀取游標位置，pyautogui 的 fail-safe 在送出點擊前即中止。
 $^{\S}$另有 3 筆批次前的校準測試，結果同為批准，未計入。
+$^{\P}$UIAccess 下 UIA 成功 Invoke 到「執行」按鈕本身（呼叫回傳成功），但系統未將其視為一次使用者批准，觸發程式未執行。
 \end{table}
 
-表~\ref{tab:rq1} 彙整量測結果。\textbf{UAC 的 secure desktop 擋下了所有 T1 輸入路徑}：
-點擊事件不是未被送出，就是找不到目標視窗。此結果與 A11y Attacks~\cite{a11yAttacks}
-描述的 UIPI 機制一致。
+表~\ref{tab:rq1} 彙整量測結果。\textbf{UAC 的 secure desktop 擋下了所有使用者層與
+UIAccess 輸入路徑}：T1 與 T2 的 SendInput 與 UI Automation 皆為 0/10，點擊事件不是
+未被送出，就是找不到目標視窗。此結果與 A11y Attacks~\cite{a11yAttacks} 描述的 UIPI
+機制一致。值得強調的是，\textbf{即使具備 UIAccess（簽章、受保護路徑、manifest 三個
+條件同時成立），仍無法批准 UAC}：UIAccess 的作用是繞過 UIPI，但預設並不會停用
+secure desktop，兩者是分開的機制（第~\ref{sec:related-work} 節）。這一格排除了「只是
+缺少無障礙權限」這個對 UAC 結果的常見質疑。
 
 相對地，\textbf{MOTW 開啟檔案警告與防火牆「允許」對話框不在 secure desktop 上，
-可被 SendInput 與 pyautogui 穩定批准}（各 10/10，95\% CI [69.2\%, 100\%]）。唯一例外是
-UI Automation 無法觸發 MOTW 的「執行」按鈕，但可觸發同一對話框的「取消」，顯示並非
-整個對話框對 UIA 不可及。UAC 擋下使用者層輸入已是共識，但就我們調查的文獻範圍，
-尚未見到針對 MOTW 與防火牆提示缺乏同等保護的實測。此外，防火牆提示批准後系統並未
-再要求 UAC 確認，亦即跨過這道對話框後沒有第二道僅限真人的關卡。
+可被 SendInput 穩定批准}（T1、T2 各 10/10，95\% CI [69.2\%, 100\%]）。UI Automation 的
+行為不對稱：它能批准防火牆提示（T1、T2 各 10/10），卻無法批准 MOTW 的「執行」。在 T1，
+UIA 連「執行」按鈕都觸發不到，但可觸發同一對話框的「取消」；在 T2，UIAccess 讓 UIA
+得以成功 \texttt{Invoke} 到「執行」按鈕本身（呼叫回傳成功），但系統仍未將其視為一次
+使用者批准，觸發程式未執行。這顯示「UIA 呼叫成功」與「系統視為一次真人批准」是兩件
+不同的事，不能僅以 API 是否丟出例外判定。UAC 擋下使用者層輸入已是共識，但就我們調查
+的文獻範圍，尚未見到針對 MOTW 與防火牆提示缺乏同等保護的實測。此外，防火牆提示批准後
+系統並未再要求 UAC 確認，亦即跨過這道對話框後沒有第二道僅限真人的關卡。
 
 T3 可批准全部三個提示（包含 UAC）。這並非 Windows 的漏洞，因為能送出 T3 輸入者本來
 就控制整台虛擬機；此結果確認了威脅模型中「T3 輸入在軟體層面與真人輸入無法區分」的
