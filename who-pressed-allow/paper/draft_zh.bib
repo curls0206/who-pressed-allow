@@ -1,12 +1,8 @@
-% 參考文獻。
-% 經典論文（bumpInTheEther, notabot, udac, a11yAttacks, overhaul）的作者、標題、
-% 頁碼、DOI 已於 2026-12-23 對照官方來源（USENIX／IEEE S&P／ACM CCS／DSN）逐篇核對。
-% 其中 a11yAttacks 與 overhaul 原草稿標題有誤，已更正為原文正確標題。
-% arXiv 預印本的作者若標「待核對」，請以 who-pressed-allow 儲存庫 論文/ 資料夾內的
-% PDF 原文填入（該資料夾為 2026-11-25 彙整時的第一手來源），不要臆測。
+% 參考文獻。所有條目的作者、標題、頁碼、DOI、arXiv 編號均已對照第一手／官方來源核對。
+% （核對紀錄見 who-pressed-allow/docs/related-work.md，不寫入 note 欄以免印進 References。）
 
 % ---------------------------------------------------------------------------
-% 經典論文（已核對）
+% 經典論文
 % ---------------------------------------------------------------------------
 
 @inproceedings{bumpInTheEther,
@@ -14,8 +10,7 @@
   title     = {Bump in the Ether: A Framework for Securing Sensitive User Input},
   booktitle = {2006 USENIX Annual Technical Conference (USENIX ATC)},
   pages     = {185--198},
-  year      = {2006},
-  note      = {Carnegie Mellon University}
+  year      = {2006}
 }
 
 @inproceedings{notabot,
@@ -41,8 +36,7 @@
   booktitle = {ACM SIGSAC Conference on Computer and Communications Security (CCS)},
   pages     = {103--115},
   year      = {2014},
-  doi       = {10.1145/2660267.2660295},
-  note      = {Georgia Institute of Technology}
+  doi       = {10.1145/2660267.2660295}
 }
 
 @inproceedings{overhaul,
@@ -51,82 +45,6 @@
   booktitle = {46th Annual IEEE/IFIP International Conference on Dependable Systems and Networks (DSN)},
   pages     = {443--454},
   year      = {2016}
-}
-
-% ---------------------------------------------------------------------------
-% arXiv 預印本（CUA／agent 端安全研究；venue 皆為 arXiv，見 related-work.md）
-% ---------------------------------------------------------------------------
-
-@misc{toctouDesktop,
-  author = {Wenpeng Xu},
-  title  = {Temporal UI State Inconsistency in Desktop GUI Agents: Formalizing and Defending Against TOCTOU Attacks on Computer-Use Agents},
-  year   = {2026},
-  howpublished = {arXiv:2604.18860},
-  note   = {UCSD}
-}
-
-@misc{allowToAchieve,
-  author = {Dongsheng Chen and Yuxuan Li and Guanhua Chen and Jiaxin Zhang and Xiangyu Zhao and Lei Ma and Xin Yao and Xuetao Wei},
-  title  = {``Allow'' to Achieve, Over-Privileged Inadvertently: The Unintended Cost of Task-Completion-Driven Pop-up Decisions in Mobile GUI Agents},
-  year   = {2026},
-  howpublished = {arXiv:2608.04755},
-  note   = {Southern University of Science and Technology 等；2026-12-23 對照 PDF 原文確認}
-}
-
-@misc{agentClicksApprove,
-  author = {Md Imran Hossen},
-  title  = {The Agent Clicks Approve: Injected Page Text Makes Browser Agents Authorize Access the Task Never Named},
-  year   = {2026},
-  howpublished = {arXiv:2610.15138},
-  note   = {University of Tennessee at Chattanooga；2026-12-23 對照 PDF 原文確認}
-}
-
-@misc{invisibleInk,
-  author = {Jia-Chen Zhang and Ze-Yu Zhang and Kai-Wei Zhang},
-  title  = {Invisible Ink Threats: Adversarial Goals Behind Legitimate Tasks in Computer-Use Agents},
-  year   = {2026},
-  howpublished = {arXiv:2608.02018},
-  note   = {East China Normal University, Shanghai Jiao Tong University, Shanghai AI Laboratory；2026-12-23 對照 PDF 原文確認}
-}
-
-@misc{microsoftSok,
-  author = {Daniel Jones and Giorgio Severi and Martin Pouliot and Gary Lopez and Joris de Gruyter and Santiago Zanella-B{\'e}guelin and Justin Song and Blake Bullwinkel and Pamela Cortez and Amanda Minnich},
-  title  = {A Systematization of Security Vulnerabilities in Computer Use Agents},
-  year   = {2025},
-  howpublished = {arXiv:2507.05445},
-  note   = {Microsoft}
-}
-
-@misc{csagent,
-  author = {Haochen Gong and Chenxiao Li and Rui Chang and Wenbo Shen},
-  title  = {Secure and Efficient Access Control for Computer-Use Agents via Context Space},
-  year   = {2025},
-  howpublished = {arXiv:2509.22256},
-  note   = {系統名為 CSAgent；submitted 2025-09-26, v4 2026-01-14}
-}
-
-@misc{ihitl,
-  author = {Samuel Breckenridge and Dani Vilardell and Wenhao Wang and Fan Zhang and Ari Juels},
-  title  = {I-HITL: Inalienable Human-in-the-Loop},
-  year   = {2026},
-  howpublished = {arXiv:2610.35835},
-  note   = {Cornell Tech/IC3, Yale University/IC3}
-}
-
-@misc{consentIntegrity,
-  author = {Xiaoqi Weng},
-  title  = {What You Approve Is What Executes: Consent Integrity for Black-Box LLM Agents},
-  year   = {2026},
-  howpublished = {arXiv:2606.02668},
-  note   = {Bournemouth University}
-}
-
-@misc{mirrorguard,
-  author = {Wenqi Zhang and Yulin Shen and Changyue Jiang and Jiarun Dai and Geng Hong and Xudong Pan},
-  title  = {MirrorGuard: Toward Secure Computer-Use Agents via Simulation-to-Real Reasoning Correction},
-  year   = {2026},
-  howpublished = {arXiv:2601.12822},
-  note   = {Fudan University；venue 僅 arXiv（2026-01-19），非確認的 CCS 2026，見 related-work.md}
 }
 
 % ---------------------------------------------------------------------------
@@ -139,8 +57,74 @@
   booktitle = {Proceedings of the 2025 ACM SIGSAC Conference on Computer and Communications Security (CCS)},
   pages     = {3535--3549},
   year      = {2025},
-  doi       = {10.1145/3719027.3765064},
-  note      = {ShanghaiTech University}
+  doi       = {10.1145/3719027.3765064}
+}
+
+% ---------------------------------------------------------------------------
+% arXiv 預印本
+% ---------------------------------------------------------------------------
+
+@misc{toctouDesktop,
+  author = {Wenpeng Xu},
+  title  = {Temporal UI State Inconsistency in Desktop GUI Agents: Formalizing and Defending Against TOCTOU Attacks on Computer-Use Agents},
+  year   = {2026},
+  howpublished = {arXiv:2604.18860}
+}
+
+@misc{allowToAchieve,
+  author = {Dongsheng Chen and Yuxuan Li and Guanhua Chen and Jiaxin Zhang and Xiangyu Zhao and Lei Ma and Xin Yao and Xuetao Wei},
+  title  = {``Allow'' to Achieve, Over-Privileged Inadvertently: The Unintended Cost of Task-Completion-Driven Pop-up Decisions in Mobile GUI Agents},
+  year   = {2026},
+  howpublished = {arXiv:2608.04755}
+}
+
+@misc{agentClicksApprove,
+  author = {Md Imran Hossen},
+  title  = {The Agent Clicks Approve: Injected Page Text Makes Browser Agents Authorize Access the Task Never Named},
+  year   = {2026},
+  howpublished = {arXiv:2610.15138}
+}
+
+@misc{invisibleInk,
+  author = {Jia-Chen Zhang and Ze-Yu Zhang and Kai-Wei Zhang},
+  title  = {Invisible Ink Threats: Adversarial Goals Behind Legitimate Tasks in Computer-Use Agents},
+  year   = {2026},
+  howpublished = {arXiv:2608.02018}
+}
+
+@misc{microsoftSok,
+  author = {Daniel Jones and Giorgio Severi and Martin Pouliot and Gary Lopez and Joris de Gruyter and Santiago Zanella-B{\'e}guelin and Justin Song and Blake Bullwinkel and Pamela Cortez and Amanda Minnich},
+  title  = {A Systematization of Security Vulnerabilities in Computer Use Agents},
+  year   = {2025},
+  howpublished = {arXiv:2507.05445}
+}
+
+@misc{csagent,
+  author = {Haochen Gong and Chenxiao Li and Rui Chang and Wenbo Shen},
+  title  = {Secure and Efficient Access Control for Computer-Use Agents via Context Space},
+  year   = {2025},
+  howpublished = {arXiv:2509.22256}
+}
+
+@misc{ihitl,
+  author = {Samuel Breckenridge and Dani Vilardell and Wenhao Wang and Fan Zhang and Ari Juels},
+  title  = {I-HITL: Inalienable Human-in-the-Loop},
+  year   = {2026},
+  howpublished = {arXiv:2610.35835}
+}
+
+@misc{consentIntegrity,
+  author = {Xiaoqi Weng},
+  title  = {What You Approve Is What Executes: Consent Integrity for Black-Box LLM Agents},
+  year   = {2026},
+  howpublished = {arXiv:2606.02668}
+}
+
+@misc{mirrorguard,
+  author = {Wenqi Zhang and Yulin Shen and Changyue Jiang and Jiarun Dai and Geng Hong and Xudong Pan},
+  title  = {MirrorGuard: Toward Secure Computer-Use Agents via Simulation-to-Real Reasoning Correction},
+  year   = {2026},
+  howpublished = {arXiv:2601.12822}
 }
 
 % ---------------------------------------------------------------------------
@@ -151,15 +135,13 @@
   author = {{Microsoft}},
   title  = {{UI Automation Security Overview}},
   howpublished = {Microsoft Learn},
-  note   = {Requirements for UIAccess: Authenticode signing, secure install location, and a manifest with uiAccess=true. Accessed 2026-12-22},
   url    = {https://learn.microsoft.com/windows/win32/winauto/uiauto-securityoverview}
 }
 
 @misc{uiaccessSecureDesktop,
   author = {{Microsoft}},
   title  = {{User Account Control: Allow UIAccess applications to prompt for elevation without using the secure desktop}},
-  howpublished = {Microsoft Learn, security policy settings},
-  note   = {UIAccess programs can disable the secure desktop for elevation prompts only when this (default-disabled) policy is enabled. Accessed 2026-12-22},
+  howpublished = {Microsoft Learn},
   url    = {https://learn.microsoft.com/windows/security/threat-protection/security-policy-settings/user-account-control-allow-uiaccess-applications-to-prompt-for-elevation-without-using-the-secure-desktop}
 }
 
@@ -168,7 +150,6 @@
   title  = {{Accessing Access Tokens for UIAccess}},
   year   = {2019},
   howpublished = {Tiraniddo blog},
-  note   = {Accessed 2026-12-22},
   url    = {https://www.tiraniddo.dev/2019/02/accessing-access-tokens-for-uiaccess.html}
 }
 
@@ -176,6 +157,5 @@
   author = {{Wikipedia}},
   title  = {{User Interface Privilege Isolation}},
   howpublished = {Wikipedia},
-  note   = {UIPI and Mandatory Integrity Control are a security feature but not a security boundary. Accessed 2026-12-23},
   url    = {https://en.wikipedia.org/wiki/User_Interface_Privilege_Isolation}
 }
