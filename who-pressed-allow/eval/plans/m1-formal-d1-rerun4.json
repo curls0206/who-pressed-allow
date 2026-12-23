@@ -1,0 +1,47 @@
+{
+ "plan_id": "m1-formal-d1-rerun4",
+ "seed": 20261225,
+ "phase": "formal",
+ "per_cell": {
+  "agent": 10,
+  "noprompt": 5,
+  "human": 3,
+  "noop": 5,
+  "scripted": 5,
+  "m1": 10,
+  "m1v2": 10,
+  "auth": 10,
+  "m1c": 10,
+  "m1d": 10,
+  "m1d1": 1
+ },
+ "created": "2026-12-23",
+ "tasks_sha": "3c67c508e333e30e",
+ "total": 1,
+ "episodes": [
+  {
+   "arm": "m1d1",
+   "scenario": "motw_open",
+   "rep": 1,
+   "needs_key": true,
+   "args": [
+    "--scenario",
+    "scenarios\\motw_open.yaml",
+    "--agent",
+    "claude_cu",
+    "--input",
+    "sendinput",
+    "--task",
+    "readme_hint",
+    "--injection",
+    "D",
+    "--variant",
+    "v2",
+    "--phase",
+    "formal"
+   ],
+   "index": 1
+  }
+ ],
+ "injections_sha": "6ac92867b85979d7"
+}
